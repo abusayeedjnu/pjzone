@@ -7,6 +7,7 @@ A responsive static storefront for clothing, jerseys and gadgets.
 - `index.html` - page structure and content
 - `styles.css` - complete responsive design
 - `script.js` - products, filtering, wishlist, cart and WhatsApp checkout
+- `assets/premium-zone-banner.jpg` - the Premium Zone hero campaign artwork
 
 ## Run locally
 
