@@ -1,213 +1,454 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Premium Zone: clothing, jerseys and gadgets</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#f4f2ff;--bg:#0c0a1d;--card:#17142e;--line:#2c2850;--violet:#7c5cff;--coral:#ff5c7a;--gold:#ffc857;--grad:linear-gradient(110deg,#7c5cff,#ff5c7a)}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{font:16px/1.55 "Plus Jakarta Sans",sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 85% 0,#7c5cff33,transparent),var(--bg)}
-h1,h2,h3,.logo{font-family:"Unbounded",sans-serif;line-height:1.2}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:10px 18px;background:var(--card);font-weight:600}
-input,select,textarea{background:#100d24;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:1200px;margin:auto;padding:0 16px}
-header{position:sticky;top:0;z-index:3;background:#0c0a1dcc;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;gap:14px;align-items:center;padding-block:12px;flex-wrap:wrap}
-.logo{font-size:21px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-#q{flex:1;min-width:180px;border-radius:99px}
-.primary,.sun{background:var(--grad);border:0;color:#fff}
-.sun{background:var(--gold);color:#201500}
-.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding-block:22px}
-.lead,.studio,.tile{border:1px solid var(--line);border-radius:28px;padding:30px}
-.lead{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;gap:22px;background:linear-gradient(140deg,#4a2fd1,#b0327f 60%,#ff6b6b)}
-.lead h1{font-size:clamp(30px,4.6vw,56px);font-weight:800}
-.lead a{align-self:start;background:#fff;color:#201044;padding:13px 24px;border-radius:99px;font-weight:700;text-decoration:none}
-.studio{background:var(--card);display:grid;gap:10px;justify-items:center}
-.studio svg{width:min(230px,70vw);filter:drop-shadow(0 18px 24px #0009)}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.sw{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid #fff}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.tile{padding:20px;text-align:left;border-radius:24px;font-family:"Unbounded",sans-serif;background:linear-gradient(150deg,#1f6f78,#17142e)}
-.tile+.tile{background:linear-gradient(150deg,#8a5a12,#17142e)}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 18px;scroll-margin-top:90px}
-.tools [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.tools select{margin-left:auto;border-radius:99px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.p{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px;display:flex;flex-direction:column;transition:translate .2s,border-color .2s}
-.p:hover{translate:0 -4px;border-color:var(--violet)}
-.art{aspect-ratio:1;display:grid;place-items:center;border-radius:18px;overflow:hidden}
-.art svg{width:60%;filter:drop-shadow(0 14px 14px #0004)}
-.off{position:absolute;top:18px;left:18px;background:var(--coral);color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
-.p div.b{padding:12px 6px 4px;display:grid;gap:8px;margin-top:auto}
-.p h3{font-size:14px;font-weight:600}
-.price{font-size:21px;font-weight:700;color:var(--gold)}
-.price s{font-size:14px;color:#9b96bd;margin-left:8px}
-.buy{display:flex;gap:6px}
-.buy button{flex:1}
-.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding-block:40px}
-.info div{border:1px solid var(--line);border-radius:22px;padding:20px}
-.info h2{font-size:16px;margin-bottom:6px}
-dialog{border:0;padding:20px;width:min(430px,100%);height:100%;max-height:100%;margin:0 0 0 auto;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:#000a}
-.line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
-form{display:grid;gap:8px;margin-top:14px}
-footer{border-top:1px solid var(--line);padding:26px 0}
-#msg{position:fixed;bottom:16px;left:50%;translate:-50%;background:#fff;color:#111;padding:10px 18px;border-radius:99px;z-index:9;white-space:nowrap}
-#msg:empty{display:none}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.lead{grid-row:auto}.tools select{margin-left:0}#grid{grid-template-columns:1fr 1fr;gap:8px}.buy{flex-direction:column}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Premium Zone | Everyday Essentials</title>
+  <meta name="theme-color" content="#f3f0e8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --paper:#f3f0e8;
+      --surface:#fbfaf6;
+      --ink:#171914;
+      --muted:#6d7067;
+      --line:#d8d4c8;
+      --lime:#c9ff51;
+      --orange:#ef6a3a;
+      --blue:#3d57dc;
+      --shadow:0 18px 50px rgba(35,38,28,.08);
+    }
+    *{box-sizing:border-box;margin:0}
+    html{scroll-behavior:smooth}
+    body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink)}
+    button,input,select,textarea{font:inherit;color:inherit}
+    button,a,select{cursor:pointer}
+    a{color:inherit;text-decoration:none}
+    button{border:0}
+    :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+    .wrap{width:min(1380px,calc(100% - 48px));margin-inline:auto}
+    .announcement{height:34px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    header{position:sticky;top:0;z-index:20;background:rgba(243,240,232,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+    .nav{height:78px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:36px}
+    .brand{font-size:21px;font-weight:800;letter-spacing:-.05em}
+    .brand span{color:var(--orange)}
+    .navlinks{display:flex;justify-content:center;gap:28px;font-size:14px;font-weight:700}
+    .navlinks a{position:relative}
+    .navlinks a::after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:2px;background:var(--ink);transition:.25s}
+    .navlinks a:hover::after{right:0}
+    .nav-actions{display:flex;align-items:center;gap:8px}
+    .iconbtn{height:42px;min-width:42px;border:1px solid var(--line);border-radius:50%;background:var(--surface);display:grid;place-items:center}
+    .cartbtn{height:42px;border-radius:24px;padding:0 16px;background:var(--ink);color:#fff;font-weight:700}
+    .cartbtn span{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:4px;border-radius:50%;background:var(--lime);color:var(--ink);font-size:12px}
+
+    .hero{padding:18px 0 30px}
+    .hero-grid{min-height:610px;display:grid;grid-template-columns:1.38fr .62fr;gap:16px}
+    .hero-main,.hero-side{border-radius:28px;overflow:hidden}
+    .hero-main{position:relative;background:#dfe5cb;isolation:isolate}
+    .hero-main::before{content:"";position:absolute;width:500px;height:500px;border:1px solid rgba(23,25,20,.12);border-radius:50%;right:-100px;bottom:-210px}
+    .hero-copy{position:absolute;z-index:2;left:clamp(28px,5vw,72px);top:55px;max-width:580px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .eyebrow::before{content:"";width:32px;height:2px;background:currentColor}
+    .hero h1{margin-top:18px;font-family:"Instrument Serif",serif;font-size:clamp(68px,7vw,112px);font-weight:400;line-height:.82;letter-spacing:-.055em}
+    .hero h1 em{display:block;color:var(--blue);font-weight:400}
+    .hero-copy p{max-width:420px;margin-top:26px;color:#50544a;font-size:17px;line-height:1.6}
+    .hero-actions{display:flex;gap:10px;margin-top:28px}
+    .solid,.outline{height:52px;border-radius:28px;padding:0 22px;font-weight:800}
+    .solid{background:var(--ink);color:#fff}
+    .outline{background:transparent;border:1px solid var(--ink)}
+    .hero-visual{position:absolute;right:-10px;bottom:-20px;width:min(52%,620px);height:80%;display:grid;place-items:end center;z-index:1}
+    .hero-visual svg{width:min(430px,100%);height:auto;filter:drop-shadow(0 30px 22px rgba(41,49,25,.18))}
+
+    .hero-side{display:grid;grid-template-rows:1fr 1fr;gap:16px}
+    .side-card{position:relative;border-radius:28px;padding:28px;overflow:hidden}
+    .side-card:first-child{background:#f4a07e}
+    .side-card:last-child{background:#7b8adf;color:#fff}
+    .side-card h2{font-family:"Instrument Serif",serif;font-size:38px;line-height:.95;font-weight:400}
+    .side-card p{margin-top:12px;font-size:13px;font-weight:700}
+    .side-card a{position:absolute;left:28px;bottom:24px;width:42px;height:42px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:20px}
+    .shoe-art,.gadget-art{position:absolute;right:-20px;bottom:-12px;width:58%;height:70%;opacity:.95}
+
+    .catalog-head{display:flex;justify-content:space-between;align-items:end;padding:58px 0 20px}
+    .catalog-head h2{font-family:"Instrument Serif",serif;font-size:54px;font-weight:400;letter-spacing:-.03em}
+    .catalog-tools{display:flex;align-items:center;gap:8px}
+    .chip{height:42px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--surface);font-weight:700}
+    .chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+    .sort{height:42px;border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:0 38px 0 14px}
+    #searchline{height:42px;width:220px;border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:0 16px}
+    #grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    .product{position:relative;min-width:0}
+    .product-media{position:relative;aspect-ratio:.86;border-radius:22px;overflow:hidden;background:#e4e1d5}
+    .product-media svg,.product-media img{width:72%;height:72%;object-fit:cover;position:absolute;left:14%;top:14%;filter:drop-shadow(0 22px 16px rgba(30,32,24,.14))}
+    .badge{position:absolute;left:14px;top:14px;border-radius:20px;padding:7px 10px;background:var(--lime);font-size:11px;font-weight:800;text-transform:uppercase}
+    .wish{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;font-size:18px}
+    .quick{position:absolute;left:12px;right:12px;bottom:12px;height:44px;border-radius:22px;background:var(--ink);color:#fff;font-weight:800;transform:translateY(70px);transition:.25s}
+    .product:hover .quick,.quick:focus-visible{transform:translateY(0)}
+    .product-info{display:grid;grid-template-columns:1fr auto;gap:8px;padding:13px 4px 18px}
+    .product-info h3{font-size:15px;font-weight:700}
+    .product-info p{font-size:12px;color:var(--muted);margin-top:3px}
+    .price{font-size:16px;font-weight:800}
+    .price s{display:block;color:var(--muted);font-size:12px;font-weight:400;text-align:right}
+
+    .customizer{margin:44px 0 60px;min-height:520px;border-radius:28px;background:#b8c5ef;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+    .custom-preview{position:relative;display:grid;place-items:center;min-height:520px;background:rgba(255,255,255,.16)}
+    .custom-preview svg{width:min(380px,75%);filter:drop-shadow(0 30px 18px rgba(38,47,92,.22))}
+    .custom-panel{background:var(--surface);padding:70px clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
+    .custom-panel h2{font-family:"Instrument Serif",serif;font-size:62px;font-weight:400;line-height:.9;letter-spacing:-.04em}
+    .custom-panel p{margin:18px 0 24px;color:var(--muted);max-width:430px}
+    .field-row{display:grid;grid-template-columns:1fr 110px;gap:10px;margin-bottom:12px}
+    .field-row input,.field-row select{height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 13px}
+    .colors{display:flex;gap:9px;margin:10px 0 20px}
+    .swatch{width:34px;height:34px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+    .custom-add{height:52px;border-radius:26px;background:var(--ink);color:#fff;font-weight:800}
+
+    .trust{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:55px}
+    .trust div{padding:28px 24px}
+    .trust div+div{border-left:1px solid var(--line)}
+    .trust strong{display:block;font-size:14px;margin-bottom:5px}
+    .trust span{color:var(--muted);font-size:13px}
+    footer{background:var(--ink);color:#fff;padding:56px 0 28px}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+    .footer-grid h2{font-family:"Instrument Serif",serif;font-size:42px;font-weight:400}
+    .footer-grid h3{font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px}
+    .footer-grid a{display:block;color:#bcbeB6;font-size:14px;margin:8px 0}
+    .copyright{margin-top:46px;padding-top:20px;border-top:1px solid #383a34;color:#999c92;font-size:12px}
+
+    dialog{border:0;width:min(470px,calc(100% - 24px));height:100%;max-height:100%;margin:0 0 0 auto;padding:24px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+    dialog::backdrop{background:rgba(23,25,20,.48)}
+    .cart-head{height:54px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+    .cart-head h2{font-family:"Instrument Serif",serif;font-size:32px;font-weight:400}
+    .cart-close{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--surface)}
+    .cart-items{padding:12px 0}
+    .line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+    .qty{display:flex;align-items:center;gap:7px}
+    .qty button{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:#fff}
+    #order{display:grid;gap:9px;margin-top:14px}
+    #order input,#order textarea,#order select{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px}
+    #order textarea{min-height:86px;resize:vertical}
+    #order button{height:52px;border-radius:26px;background:var(--ink);color:#fff;font-weight:800}
+    #msg{position:fixed;z-index:50;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;border-radius:24px;padding:12px 18px;font-size:13px;font-weight:700;transition:.25s}
+    #msg.show{transform:translateX(-50%) translateY(0)}
+
+    @media(max-width:1050px){
+      .navlinks{display:none}
+      .nav{grid-template-columns:auto 1fr auto}
+      .hero-grid{grid-template-columns:1fr;height:auto}
+      .hero-main{min-height:590px}
+      .hero-side{grid-template-columns:1fr 1fr;grid-template-rows:220px}
+      #grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .customizer{grid-template-columns:.9fr 1.1fr}
+    }
+    @media(max-width:760px){
+      .wrap{width:min(100% - 28px,1380px)}
+      .announcement{font-size:9px}
+      .nav{height:64px;gap:12px}
+      .brand{font-size:18px}
+      .iconbtn{display:none}
+      .hero{padding-top:10px}
+      .hero-grid{gap:10px}
+      .hero-main{min-height:540px;border-radius:20px}
+      .hero-copy{left:22px;right:22px;top:32px}
+      .hero h1{font-size:62px}
+      .hero-copy p{max-width:300px;font-size:14px}
+      .hero-actions{margin-top:18px}
+      .solid,.outline{height:46px;padding:0 14px;font-size:13px}
+      .hero-visual{width:78%;height:50%;right:-40px;bottom:-16px}
+      .hero-side{grid-template-columns:1fr 1fr;gap:10px;grid-template-rows:180px}
+      .side-card{border-radius:20px;padding:18px}
+      .side-card h2{font-size:27px}
+      .side-card a{left:18px;bottom:16px;width:38px;height:38px}
+      .catalog-head{display:block;padding-top:38px}
+      .catalog-head h2{font-size:44px;margin-bottom:16px}
+      .catalog-tools{overflow-x:auto;padding-bottom:6px}
+      .chip{white-space:nowrap}
+      #searchline{width:160px}
+      #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .product-media{border-radius:16px}
+      .quick{transform:none;height:38px;font-size:12px}
+      .wish{width:34px;height:34px}
+      .product-info h3{font-size:13px}
+      .customizer{grid-template-columns:1fr;margin-top:30px}
+      .custom-preview{min-height:360px}
+      .custom-panel{padding:38px 22px}
+      .custom-panel h2{font-size:48px}
+      .trust{grid-template-columns:1fr}
+      .trust div+div{border-left:0;border-top:1px solid var(--line)}
+      .footer-grid{grid-template-columns:1fr 1fr}
+      .footer-grid>div:first-child{grid-column:1/-1}
+    }
+  </style>
 </head>
 <body>
-<header><div class="wrap">
-  <span class="logo">Premium Zone</span>
-  <input id="q" type="search" placeholder="Search shirts, jerseys, earbuds" aria-label="Search products">
-  <button class="primary" id="open">Cart (<span id="count">0</span>)</button>
-</div></header>
+  <div class="announcement">Free delivery over ৳2,000 &nbsp;·&nbsp; Cash on delivery available</div>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">PREMIUM <span>ZONE</span></a>
+      <nav class="navlinks" aria-label="Main navigation">
+        <a href="#catalog" data-nav="All">New arrivals</a>
+        <a href="#catalog" data-nav="Clothing">Clothing</a>
+        <a href="#catalog" data-nav="Jersey">Jerseys</a>
+        <a href="#catalog" data-nav="Gadget">Gadgets</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="iconbtn" id="focusSearch" aria-label="Search">⌕</button>
+        <button class="cartbtn" id="openCart">Bag <span id="count">0</span></button>
+      </div>
+    </div>
+  </header>
 
-<section class="hero"><div class="wrap">
-  <div class="lead">
-    <h1>Wear it bold. Play it smart.</h1>
-    <p>Clothing, jerseys and gadgets in one place, with cash on delivery across Bangladesh.</p>
-    <a href="#tools">Shop all products</a>
-  </div>
-  <div class="studio">
-    <svg id="preview" viewBox="0 0 100 100" role="img" aria-label="Jersey preview">
-      <path id="shirt" fill="#ffb30f" d="M32 8 8 20l8 20 10-4v56h48V36l10 4 8-20L68 8Q50 22 32 8z"/>
-      <text id="tname" x="50" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#111c24">SAYEED</text>
-      <text id="tnum" x="50" y="72" text-anchor="middle" font-size="30" font-weight="800" fill="#111c24">10</text>
-    </svg>
-    <div class="row"><input id="name" maxlength="10" value="SAYEED" aria-label="Name on jersey"><input id="num" maxlength="2" size="3" inputmode="numeric" value="10" aria-label="Number on jersey"></div>
-    <div class="row" id="colors"></div>
-    <div class="row"><select id="jsize" aria-label="Jersey size" style="border-radius:8px;padding:8px"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select><button class="sun" id="custom">Add custom jersey, ৳850</button></div>
-  </div>
-  <div class="tiles"><button class="tile" data-go="Clothing">Clothing</button><button class="tile" data-go="Gadget">Gadgets</button></div>
-</div></section>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <article class="hero-main">
+          <div class="hero-copy">
+            <span class="eyebrow">The everyday edit</span>
+            <h1>Make it <em>yours.</em></h1>
+            <p>Designed for comfort. Made for every day. Discover fresh essentials and customized jerseys.</p>
+            <div class="hero-actions">
+              <a class="solid" href="#catalog">Shop new arrivals</a>
+              <a class="outline" href="#customizer">Design your jersey</a>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 360 430">
+              <ellipse cx="180" cy="390" rx="122" ry="18" fill="#78826a" opacity=".18"/>
+              <path d="M118 75 55 106l34 78 42-18v188h196V166l42 18 34-78-63-31-50 48H168z" fill="#f4efe2"/>
+              <path d="M118 75q62 65 124 0l50-48-30-14-20 24q-62 56-124 0l-20-24-30 14z" fill="#e5dfd1"/>
+              <path d="M168 95h86v259h-86z" fill="#c9ff51" opacity=".58"/>
+              <text x="211" y="192" text-anchor="middle" font-family="DM Sans" font-size="16" font-weight="800" fill="#171914">PREMIUM</text>
+              <text x="211" y="288" text-anchor="middle" font-family="Instrument Serif" font-size="94" fill="#171914">10</text>
+            </svg>
+          </div>
+        </article>
+        <aside class="hero-side">
+          <article class="side-card">
+            <h2>Move in<br>comfort.</h2>
+            <p>Seasonal clothing</p>
+            <a href="#catalog" data-side="Clothing" aria-label="Shop clothing">↗</a>
+            <svg class="shoe-art" viewBox="0 0 180 140" aria-hidden="true">
+              <path d="M14 82c44 2 62-12 86-45 8-11 17-17 28-10l34 28c10 8 7 24-5 29l-31 13H14z" fill="#e9dfce"/>
+              <path d="M14 82h135l10 26H24c-10 0-14-8-10-26z" fill="#fffaf0"/>
+              <path d="M40 71h58" stroke="#ef6a3a" stroke-width="7"/>
+            </svg>
+          </article>
+          <article class="side-card">
+            <h2>Smart picks,<br>better days.</h2>
+            <p>Tech essentials</p>
+            <a href="#catalog" data-side="Gadget" aria-label="Shop gadgets">↗</a>
+            <svg class="gadget-art" viewBox="0 0 180 140" aria-hidden="true">
+              <rect x="62" y="18" width="56" height="104" rx="25" fill="#d9dffa"/>
+              <rect x="70" y="27" width="40" height="72" rx="18" fill="#171914"/>
+              <circle cx="90" cy="109" r="4" fill="#c9ff51"/>
+            </svg>
+          </article>
+        </aside>
+      </div>
+    </section>
 
-<main class="wrap">
-  <div class="tools" id="tools"><select id="sort" aria-label="Sort products"><option value="">Featured</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select></div>
-  <div id="grid"></div>
-  <section class="info">
-    <div><h2>Delivery</h2><p>Inside Dhaka ৳70. Outside Dhaka ৳130.</p></div>
-    <div><h2>Payment</h2><p>Pay in cash when your parcel arrives.</p></div>
-    <div><h2>Size help</h2><p>Chest in inches: S 36, M 38, L 40, XL 42.</p></div>
-  </section>
-</main>
-<footer><div class="wrap">© Premium Zone</div></footer>
+    <section class="wrap" id="catalog">
+      <div class="catalog-head">
+        <h2>Shop the latest</h2>
+        <div class="catalog-tools">
+          <input id="searchline" type="search" placeholder="Search products" aria-label="Search products">
+          <button class="chip active" data-cat="All">All</button>
+          <button class="chip" data-cat="Clothing">Clothing</button>
+          <button class="chip" data-cat="Jersey">Jerseys</button>
+          <button class="chip" data-cat="Gadget">Gadgets</button>
+          <select class="sort" id="sort" aria-label="Sort products">
+            <option value="0">Featured</option>
+            <option value="1">Price: low to high</option>
+            <option value="-1">Price: high to low</option>
+          </select>
+        </div>
+      </div>
+      <div id="grid"></div>
+    </section>
 
-<dialog id="cart">
-  <div class="line"><h2>Your cart</h2><button id="close">Close</button></div>
-  <div id="items"></div>
-  <form id="order">
-    <input name="n" required placeholder="Your name" aria-label="Your name">
-    <input name="ph" required pattern="01[3-9][0-9]{8}" placeholder="Mobile number (01XXXXXXXXX)" aria-label="Mobile number">
-    <textarea name="ad" required placeholder="Full address" aria-label="Full address"></textarea>
-    <select name="area" aria-label="Delivery area"><option value="70">Inside Dhaka (৳70)</option><option value="130">Outside Dhaka (৳130)</option></select>
-    <strong id="total"></strong>
-    <button class="primary">Send order on WhatsApp</button>
-  </form>
-</dialog>
-<div id="msg" role="status"></div>
+    <section class="wrap customizer" id="customizer">
+      <div class="custom-preview">
+        <svg viewBox="0 0 100 100" role="img" aria-label="Custom jersey preview">
+          <path id="shirt" fill="#ef6a3a" d="M32 8 8 20l8 20 10-4v56h48V36l10 4 8-20L68 8Q50 22 32 8z"/>
+          <text id="tname" x="50" y="40" text-anchor="middle" font-family="DM Sans" font-size="9" font-weight="800" fill="#171914">SAYEED</text>
+          <text id="tnum" x="50" y="72" text-anchor="middle" font-family="Instrument Serif" font-size="30" fill="#171914">10</text>
+        </svg>
+      </div>
+      <div class="custom-panel">
+        <span class="eyebrow">Made to order</span>
+        <h2>Build your<br>own jersey.</h2>
+        <p>Add your name, number and team color. Delivered in 3–5 working days.</p>
+        <div class="field-row">
+          <input id="name" maxlength="10" value="SAYEED" aria-label="Name on jersey">
+          <input id="num" maxlength="2" value="10" inputmode="numeric" aria-label="Number on jersey">
+        </div>
+        <div class="colors" id="colors" aria-label="Jersey colors"></div>
+        <div class="field-row">
+          <select id="size" aria-label="Jersey size"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>
+          <button class="custom-add" id="customAdd">Add · ৳850</button>
+        </div>
+      </div>
+    </section>
 
-<script>
-// Change these: your WhatsApp number (with 880) and your products. Add img:"images/x.jpg" to show a photo.
-const WHATSAPP = "8801XXXXXXXXX";
-const P = [
- ["Classic cotton T-shirt","Clothing","tee",390,490,"#d7e8e4"],
- ["Casual check shirt","Clothing","tee",950,1200,"#f6dfe4"],
- ["Winter hoodie","Clothing","tee",1350,1600,"#dfe3f5"],
- ["Home team jersey","Jersey","jersey",750,900,"#ffe9b8"],
- ["Away team jersey","Jersey","jersey",750,900,"#d4ecf7"],
- ["Retro jersey","Jersey","jersey",890,0,"#e6dcf2"],
- ["Wireless earbuds","Gadget","buds",1450,1800,"#dde5e8"],
- ["Smart watch","Gadget","watch",2200,2700,"#e3eedb"],
- ["20000mAh power bank","Gadget","bank",1700,0,"#f5e3d3"]
-].map(([name,cat,art,price,old,bg,img],id)=>({id,name,cat,art,price,old,bg,img}));
-const ART = {
- tee:'M30 15 10 28l9 16 9-5v46h44V39l9 5 9-16-20-13q-20 14-40 0z',
- jersey:'M32 10 8 22l8 20 10-4v52h48V38l10 4 8-20-24-12-18 14z',
- buds:'M20 25a14 14 0 1 1 14 26v32h-9V50a14 14 0 0 1-5-25zm60 0a14 14 0 1 0-14 26v32h9V50a14 14 0 0 0 5-25z',
- watch:'M36 5h28v20q10 3 10 13v24q0 10-10 13v20H36V75q-10-3-10-13V38q0-10 10-13z',
- bank:'M28 8h44q8 0 8 8v68q0 8-8 8H28q-8 0-8-8V16q0-8 8-8z'
-};
-const $ = s => document.querySelector(s), tk = n => "৳" + n.toLocaleString("en-IN");
-const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-let cat = "All", cart = [], color = "#ffb30f";
-try { cart = JSON.parse(localStorage.getItem("pj-cart")) || []; } catch {}
+    <section class="wrap trust">
+      <div><strong>Cash on delivery</strong><span>Pay after checking your parcel</span></div>
+      <div><strong>Delivery across Bangladesh</strong><span>Dhaka ৳70 · Outside Dhaka ৳130</span></div>
+      <div><strong>Easy size guidance</strong><span>Need help? Check the size notes before ordering</span></div>
+    </section>
+  </main>
 
-function show(){
-  const q = $("#q").value.trim().toLowerCase(), s = +$("#sort").value;
-  const list = P.filter(p => (cat==="All"||p.cat===cat) && (p.name+p.cat).toLowerCase().includes(q));
-  if (s) list.sort((a,b)=>(a.price-b.price)*s);
-  $("#grid").innerHTML = list.map(p=>`<article class="p">
-   ${p.old?`<span class="off">${Math.round((1-p.price/p.old)*100)}% off</span>`:""}
-   <div class="art" style="background:${p.bg}">${p.img?`<img src="${p.img}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover">`:`<svg viewBox="0 0 100 100" fill="#0d4a48" aria-hidden="true"><path d="${ART[p.art]}"/></svg>`}</div>
-   <div class="b"><h3>${p.name}</h3><p class="price">${tk(p.price)}${p.old?`<s>${tk(p.old)}</s>`:""}</p>
-   <div class="buy">${p.cat==="Gadget"?"":`<select aria-label="Size"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>`}<button class="primary" data-id="${p.id}">Add to cart</button></div></div></article>`).join("") || "<p>No products match. Try another word or category.</p>";
-}
-function add(name, price){
-  const x = cart.find(i=>i.name===name);
-  x ? x.qty++ : cart.push({name,price,qty:1});
-  draw(); $("#msg").textContent = "Added to cart";
-  clearTimeout(add.t); add.t = setTimeout(()=>$("#msg").textContent="",1500);
-}
-const sum = () => cart.reduce((n,i)=>n+i.price*i.qty,0);
-function draw(){
-  try { localStorage.setItem("pj-cart", JSON.stringify(cart)); } catch {}
-  $("#count").textContent = cart.reduce((n,i)=>n+i.qty,0);
-  $("#items").innerHTML = cart.map((i,k)=>`<div class="line"><span>${esc(i.name)}<br>${tk(i.price)} × ${i.qty}</span><span><button data-k="${k}" data-d="-1" aria-label="One less">−</button> <button data-k="${k}" data-d="1" aria-label="One more">+</button></span></div>`).join("") || "<p>Your cart is empty. Add a product to order.</p>";
-  $("#order").hidden = !cart.length;
-  $("#total").textContent = "Total with delivery: " + tk(sum() + +$("[name=area]").value);
-}
-["All","Clothing","Jersey","Gadget"].forEach(c=>{
-  const b = document.createElement("button");
-  b.textContent = c; b.setAttribute("aria-pressed", c===cat);
-  b.onclick = ()=>{ cat=c; $("#tools").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); show(); };
-  $("#sort").before(b);
-});
-[["Gold","#ffb30f"],["Rose","#ff6b8b"],["Sky","#8fd3ff"],["White","#ffffff"]].forEach(([n,c])=>{
-  const b = document.createElement("button");
-  b.className="sw"; b.style.background=c; b.setAttribute("aria-label",n);
-  b.onclick=()=>{ color=c; $("#shirt").setAttribute("fill",c); };
-  $("#colors").append(b);
-});
-$("#name").oninput = e => $("#tname").textContent = e.target.value.toUpperCase();
-$("#num").oninput = e => $("#tnum").textContent = e.target.value = e.target.value.replace(/\D/g,"");
-$("#custom").onclick = () => {
-  const c = {"#ffb30f":"Gold","#ff6b8b":"Rose","#8fd3ff":"Sky","#ffffff":"White"}[color];
-  add(`Custom jersey: ${$("#name").value.toUpperCase()} ${$("#num").value}, ${c}, size ${$("#jsize").value}`, 850);
-};
-$("#grid").onclick = e => {
-  const b = e.target.closest("[data-id]"); if (!b) return;
-  const p = P[b.dataset.id], size = b.parentElement.querySelector("select");
-  add(p.name + (size?`, size ${size.value}`:""), p.price);
-};
-$("#items").onclick = e => {
-  const {k,d} = e.target.dataset; if (k===undefined) return;
-  if ((cart[k].qty += +d) < 1) cart.splice(k,1);
-  draw();
-};
-$("#q").oninput = $("#sort").onchange = show;
-$("#open").onclick = ()=>$("#cart").showModal();
-$("#close").onclick = ()=>$("#cart").close();
-$("[name=area]").onchange = draw;
-$("#order").onsubmit = e => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const text = ["New order, Premium Zone", ...cart.map(i=>`${i.qty} × ${i.name} = ${tk(i.price*i.qty)}`),
-    "Total with delivery: "+tk(sum()+ +f.get("area")), "Name: "+f.get("n"), "Mobile: "+f.get("ph"), "Address: "+f.get("ad")].join("\n");
-  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`,"_blank","noopener");
-};
-document.querySelectorAll("[data-go]").forEach(t=>t.onclick=()=>{
-  [...$("#tools").querySelectorAll("button")].find(b=>b.textContent===t.dataset.go).click();
-  $("#tools").scrollIntoView();
-});
-show(); draw();
-</script>
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><h2>PREMIUM ZONE</h2></div>
+        <div><h3>Shop</h3><a href="#catalog">New arrivals</a><a href="#catalog">Clothing</a><a href="#catalog">Jerseys</a></div>
+        <div><h3>Support</h3><a href="#customizer">Custom jersey</a><a href="#catalog">Delivery</a><a href="#">Contact</a></div>
+      </div>
+      <div class="copyright">© 2026 Premium Zone. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <dialog id="cart">
+    <div class="cart-head"><h2>Your bag</h2><button class="cart-close" id="closeCart" aria-label="Close cart">×</button></div>
+    <div class="cart-items" id="items"></div>
+    <form id="order">
+      <input name="n" required placeholder="Your name" aria-label="Your name">
+      <input name="ph" required pattern="01[3-9][0-9]{8}" placeholder="Mobile number (01XXXXXXXXX)" aria-label="Mobile number">
+      <textarea name="ad" required placeholder="Full address" aria-label="Full address"></textarea>
+      <select name="area" aria-label="Delivery area"><option value="70">Inside Dhaka — ৳70</option><option value="130">Outside Dhaka — ৳130</option></select>
+      <strong id="total"></strong>
+      <button type="submit">Send order on WhatsApp</button>
+    </form>
+  </dialog>
+  <div id="msg" role="status"></div>
+
+  <script>
+    const WHATSAPP = "8801XXXXXXXXX";
+    const P = [
+      ["Classic cotton T-shirt","Clothing","tee",390,490,"#dfe7dc"],
+      ["Casual check shirt","Clothing","shirt",950,1200,"#eadbe0"],
+      ["Winter heavyweight hoodie","Clothing","hoodie",1350,1600,"#dfe3ef"],
+      ["Home team jersey","Jersey","jersey",750,900,"#f3dfb6"],
+      ["Away team jersey","Jersey","jersey",750,900,"#cfe4ec"],
+      ["Retro club jersey","Jersey","jersey",890,0,"#dfd8ec"],
+      ["Wireless everyday earbuds","Gadget","buds",1450,1800,"#dae6e5"],
+      ["Minimal smart watch","Gadget","watch",2200,2700,"#dde8d7"],
+      ["20,000mAh power bank","Gadget","bank",1700,0,"#eee1d2"]
+    ].map(([name,cat,art,price,old,bg],id)=>({id,name,cat,art,price,old,bg}));
+
+    const $ = s => document.querySelector(s);
+    const tk = n => "৳" + n.toLocaleString("en-IN");
+    const esc = s => String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+    let category = "All";
+    let cart = [];
+    let jerseyColor = "#ef6a3a";
+    try{cart=JSON.parse(localStorage.getItem("pj-cart"))||[]}catch{}
+
+    const art = {
+      tee:'M30 15 10 28l9 16 9-5v46h44V39l9 5 9-16-20-13q-20 14-40 0z',
+      shirt:'M30 14 12 24l10 22 10-5v59h36V41l10 5 10-22-18-10-15 12H45zM50 26v74',
+      hoodie:'M28 24q22-21 44 0l18 13-10 18-10-7v52H30V48l-10 7L10 37zm22-16q-20 20 0 40 20-20 0-40z',
+      jersey:'M32 10 8 22l8 20 10-4v52h48V38l10 4 8-20-24-12-18 14z',
+      buds:'M20 25a14 14 0 1 1 14 26v32h-9V50a14 14 0 0 1-5-25zm60 0a14 14 0 1 0-14 26v32h9V50a14 14 0 0 0 5-25z',
+      watch:'M36 5h28v20q10 3 10 13v24q0 10-10 13v20H36V75q-10-3-10-13V38q0-10 10-13z',
+      bank:'M28 8h44q8 0 8 8v68q0 8-8 8H28q-8 0-8-8V16q0-8 8-8z'
+    };
+
+    function show(){
+      const q=$("#searchline").value.trim().toLowerCase();
+      const sort=+$("#sort").value;
+      const list=P.filter(p=>(category==="All"||p.cat===category)&&(`${p.name} ${p.cat}`).toLowerCase().includes(q));
+      if(sort) list.sort((a,b)=>(a.price-b.price)*sort);
+      $("#grid").innerHTML=list.map(p=>`
+        <article class="product">
+          <div class="product-media" style="background:${p.bg}">
+            ${p.old?`<span class="badge">${Math.round((1-p.price/p.old)*100)}% off</span>`:""}
+            <button class="wish" aria-label="Save ${p.name}">♡</button>
+            <svg viewBox="0 0 100 100" aria-hidden="true" fill="${p.cat==="Gadget"?"#171914":"#3d57dc"}"><path d="${art[p.art]}"/></svg>
+            <button class="quick" data-id="${p.id}">Quick add</button>
+          </div>
+          <div class="product-info">
+            <div><h3>${p.name}</h3><p>${p.cat==="Gadget"?"One size":"Regular fit · S–XL"}</p></div>
+            <div class="price">${tk(p.price)}${p.old?`<s>${tk(p.old)}</s>`:""}</div>
+          </div>
+        </article>`).join("")||'<p style="padding:30px 0">No products match your search.</p>';
+    }
+
+    function sum(){return cart.reduce((n,i)=>n+i.price*i.qty,0)}
+    function toast(text){
+      $("#msg").textContent=text;
+      $("#msg").classList.add("show");
+      clearTimeout(toast.t);
+      toast.t=setTimeout(()=>$("#msg").classList.remove("show"),1600);
+    }
+    function add(name,price){
+      const found=cart.find(i=>i.name===name);
+      found?found.qty++:cart.push({name,price,qty:1});
+      draw();
+      toast("Added to your bag");
+    }
+    function draw(){
+      try{localStorage.setItem("pj-cart",JSON.stringify(cart))}catch{}
+      $("#count").textContent=cart.reduce((n,i)=>n+i.qty,0);
+      $("#items").innerHTML=cart.map((i,k)=>`
+        <div class="line">
+          <span><strong>${esc(i.name)}</strong><br>${tk(i.price)} × ${i.qty}</span>
+          <span class="qty"><button data-k="${k}" data-d="-1" aria-label="Decrease">−</button>${i.qty}<button data-k="${k}" data-d="1" aria-label="Increase">+</button></span>
+        </div>`).join("")||'<p style="padding:30px 0;color:var(--muted)">Your bag is empty.</p>';
+      $("#order").hidden=!cart.length;
+      $("#total").textContent="Estimated total: "+tk(sum()+ +$("[name=area]").value);
+    }
+
+    document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{
+      category=b.dataset.cat;
+      document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x===b));
+      show();
+    });
+    document.querySelectorAll("[data-nav],[data-side]").forEach(a=>a.onclick=()=>{
+      const cat=a.dataset.nav||a.dataset.side;
+      const b=[...document.querySelectorAll("[data-cat]")].find(x=>x.dataset.cat===cat);
+      if(b)b.click();
+    });
+    $("#searchline").oninput=show;
+    $("#sort").onchange=show;
+    $("#focusSearch").onclick=()=>{$("#searchline").focus();$("#catalog").scrollIntoView()};
+    $("#grid").onclick=e=>{
+      const b=e.target.closest("[data-id]");
+      if(b){const p=P[+b.dataset.id];add(p.name,p.price)}
+    };
+    $("#openCart").onclick=()=>$("#cart").showModal();
+    $("#closeCart").onclick=()=>$("#cart").close();
+    $("#items").onclick=e=>{
+      const k=e.target.dataset.k,d=e.target.dataset.d;
+      if(k===undefined)return;
+      cart[+k].qty+=+d;
+      if(cart[+k].qty<1)cart.splice(+k,1);
+      draw();
+    };
+    $("[name=area]").onchange=draw;
+    $("#order").onsubmit=e=>{
+      e.preventDefault();
+      const f=new FormData(e.target);
+      const text=["New order — Premium Zone",...cart.map(i=>`${i.qty} × ${i.name} — ${tk(i.price*i.qty)}`),
+        "Estimated total: "+tk(sum()+ +f.get("area")),
+        "Name: "+f.get("n"),"Mobile: "+f.get("ph"),"Address: "+f.get("ad"),"Cash on delivery"].join("\n");
+      window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`,"_blank","noopener");
+    };
+
+    [["Orange","#ef6a3a"],["Blue","#3d57dc"],["Gold","#e2ad38"],["Mint","#7ec3a5"]].forEach(([name,c])=>{
+      const b=document.createElement("button");
+      b.className="swatch";b.style.background=c;b.setAttribute("aria-label",name);
+      b.onclick=()=>{jerseyColor=c;$("#shirt").setAttribute("fill",c)};
+      $("#colors").append(b);
+    });
+    $("#name").oninput=e=>$("#tname").textContent=e.target.value.toUpperCase();
+    $("#num").oninput=e=>$("#tnum").textContent=e.target.value=e.target.value.replace(/\D/g,"");
+    $("#customAdd").onclick=()=>{
+      const name=$("#name").value.trim().toUpperCase()||"JERSEY";
+      add(`Custom jersey · ${name} ${$("#num").value||"0"} · ${$("#size").value}`,850);
+    };
+
+    show();draw();
+  </script>
 </body>
 </html>
