@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PJ Zone: clothing, jerseys and gadgets</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111c24;--teal:#0d4a48;--sun:#ffb30f;--rose:#d92b55;--mist:#eef2f3;--card:#fff}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 "Hind Siliguri",sans-serif;background:var(--mist);color:var(--ink)}
+h1,h2,h3,.logo{font-family:"Bricolage Grotesque",sans-serif;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:9px 16px;background:var(--mist)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.wrap{max-width:1180px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:3;background:var(--card);border-bottom:3px solid var(--teal)}
+header .wrap{display:flex;gap:14px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:800;color:var(--teal)}
+#q{flex:1;min-width:180px;padding:10px 14px;border:2px solid #cfd8da;border-radius:8px;background:#fff}
+.primary{background:var(--teal);color:#fff;font-weight:600}
+.hero{background:var(--teal);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;padding-block:40px}
+.hero h1{font-size:clamp(34px,5.5vw,64px);font-weight:800;margin-bottom:14px}
+.studio{display:grid;gap:10px;justify-items:center}
+.studio svg{width:min(290px,80vw)}
+.studio input{padding:9px 12px;border-radius:8px;border:0;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sw{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid #fff}
+.sun{background:var(--sun);color:var(--ink);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 16px;align-items:center}
+.tools [aria-pressed=true]{background:var(--ink);color:#fff}
+.tools button,.tools select{background:#fff;border:0;border-radius:8px;padding:9px 16px}
+.tools select{margin-left:auto}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.p{background:var(--card);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.art{aspect-ratio:1;display:grid;place-items:center}
+.art svg{width:62%}
+.p div.b{padding:12px;display:grid;gap:8px;margin-top:auto}
+.p h3{font-size:18px}
+.price{font-size:20px;font-weight:600;color:var(--rose)}
+.price s{font-size:14px;color:#6b7780;margin-left:8px}
+.buy{display:flex;gap:6px}
+.buy select{border:1px solid #cfd8da;border-radius:8px;background:#fff}
+.buy button{flex:1}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;padding-block:40px}
+dialog{border:0;padding:20px;width:min(430px,100%);height:100%;max-height:100%;margin:0 0 0 auto;background:#fff;color:var(--ink)}
+dialog::backdrop{background:#0008}
+.line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #dde3e5;align-items:center}
+form{display:grid;gap:8px;margin-top:14px}
+form>*:not(button){padding:9px;border:1px solid #cfd8da;border-radius:8px;background:#fff}
+footer{background:var(--ink);color:#fff;padding:24px 0}
+#msg{position:fixed;bottom:16px;left:50%;translate:-50%;background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:9}
+#msg:empty{display:none}
+@media(max-width:720px){.hero .wrap{grid-template-columns:1fr}.tools select{margin-left:0}#grid{grid-template-columns:1fr 1fr;gap:8px}.buy{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="logo">PJ Zone</span>
+  <input id="q" type="search" placeholder="Search shirts, jerseys, earbuds" aria-label="Search products">
+  <button class="primary" id="open">Cart (<span id="count">0</span>)</button>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Your name. Your number. Your jersey.</h1>
+    <p>Design a custom jersey here, or shop everyday clothing and gadgets. Cash on delivery across Bangladesh.</p>
+  </div>
+  <div class="studio">
+    <svg id="preview" viewBox="0 0 100 100" role="img" aria-label="Jersey preview">
+      <path id="shirt" fill="#ffb30f" d="M32 8 8 20l8 20 10-4v56h48V36l10 4 8-20L68 8Q50 22 32 8z"/>
+      <text id="tname" x="50" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#111c24">SAYEED</text>
+      <text id="tnum" x="50" y="72" text-anchor="middle" font-size="30" font-weight="800" fill="#111c24">10</text>
+    </svg>
+    <div class="row"><input id="name" maxlength="10" value="SAYEED" aria-label="Name on jersey"><input id="num" maxlength="2" size="3" inputmode="numeric" value="10" aria-label="Number on jersey"></div>
+    <div class="row" id="colors"></div>
+    <div class="row"><select id="jsize" aria-label="Jersey size" style="border-radius:8px;padding:8px"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select><button class="sun" id="custom">Add custom jersey, ৳850</button></div>
+  </div>
+</div></section>
+
+<main class="wrap">
+  <div class="tools" id="tools"><select id="sort" aria-label="Sort products"><option value="">Featured</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select></div>
+  <div id="grid"></div>
+  <section class="info">
+    <div><h2>Delivery</h2><p>Inside Dhaka ৳70. Outside Dhaka ৳130.</p></div>
+    <div><h2>Payment</h2><p>Pay in cash when your parcel arrives.</p></div>
+    <div><h2>Size help</h2><p>Chest in inches: S 36, M 38, L 40, XL 42.</p></div>
+  </section>
+</main>
+<footer><div class="wrap">© PJ Zone</div></footer>
+
+<dialog id="cart">
+  <div class="line"><h2>Your cart</h2><button id="close">Close</button></div>
+  <div id="items"></div>
+  <form id="order">
+    <input name="n" required placeholder="Your name" aria-label="Your name">
+    <input name="ph" required pattern="01[3-9][0-9]{8}" placeholder="Mobile number (01XXXXXXXXX)" aria-label="Mobile number">
+    <textarea name="ad" required placeholder="Full address" aria-label="Full address"></textarea>
+    <select name="area" aria-label="Delivery area"><option value="70">Inside Dhaka (৳70)</option><option value="130">Outside Dhaka (৳130)</option></select>
+    <strong id="total"></strong>
+    <button class="primary">Send order on WhatsApp</button>
+  </form>
+</dialog>
+<div id="msg" role="status"></div>
+
+<script>
+// Change these: your WhatsApp number (with 880) and your products. Add img:"images/x.jpg" to show a photo.
+const WHATSAPP = "8801XXXXXXXXX";
+const P = [
+ ["Classic cotton T-shirt","Clothing","tee",390,490,"#d7e8e4"],
+ ["Casual check shirt","Clothing","tee",950,1200,"#f6dfe4"],
+ ["Winter hoodie","Clothing","tee",1350,1600,"#dfe3f5"],
+ ["Home team jersey","Jersey","jersey",750,900,"#ffe9b8"],
+ ["Away team jersey","Jersey","jersey",750,900,"#d4ecf7"],
+ ["Retro jersey","Jersey","jersey",890,0,"#e6dcf2"],
+ ["Wireless earbuds","Gadget","buds",1450,1800,"#dde5e8"],
+ ["Smart watch","Gadget","watch",2200,2700,"#e3eedb"],
+ ["20000mAh power bank","Gadget","bank",1700,0,"#f5e3d3"]
+].map(([name,cat,art,price,old,bg,img],id)=>({id,name,cat,art,price,old,bg,img}));
+const ART = {
+ tee:'M30 15 10 28l9 16 9-5v46h44V39l9 5 9-16-20-13q-20 14-40 0z',
+ jersey:'M32 10 8 22l8 20 10-4v52h48V38l10 4 8-20-24-12-18 14z',
+ buds:'M20 25a14 14 0 1 1 14 26v32h-9V50a14 14 0 0 1-5-25zm60 0a14 14 0 1 0-14 26v32h9V50a14 14 0 0 0 5-25z',
+ watch:'M36 5h28v20q10 3 10 13v24q0 10-10 13v20H36V75q-10-3-10-13V38q0-10 10-13z',
+ bank:'M28 8h44q8 0 8 8v68q0 8-8 8H28q-8 0-8-8V16q0-8 8-8z'
+};
+const $ = s => document.querySelector(s), tk = n => "৳" + n.toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+let cat = "All", cart = [], color = "#ffb30f";
+try { cart = JSON.parse(localStorage.getItem("pj-cart")) || []; } catch {}
+
+function show(){
+  const q = $("#q").value.trim().toLowerCase(), s = +$("#sort").value;
+  const list = P.filter(p => (cat==="All"||p.cat===cat) && (p.name+p.cat).toLowerCase().includes(q));
+  if (s) list.sort((a,b)=>(a.price-b.price)*s);
+  $("#grid").innerHTML = list.map(p=>`<article class="p">
+   <div class="art" style="background:${p.bg}">${p.img?`<img src="${p.img}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover">`:`<svg viewBox="0 0 100 100" fill="#0d4a48" aria-hidden="true"><path d="${ART[p.art]}"/></svg>`}</div>
+   <div class="b"><h3>${p.name}</h3><p class="price">${tk(p.price)}${p.old?`<s>${tk(p.old)}</s>`:""}</p>
+   <div class="buy">${p.cat==="Gadget"?"":`<select aria-label="Size"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>`}<button class="primary" data-id="${p.id}">Add to cart</button></div></div></article>`).join("") || "<p>No products match. Try another word or category.</p>";
+}
+function add(name, price){
+  const x = cart.find(i=>i.name===name);
+  x ? x.qty++ : cart.push({name,price,qty:1});
+  draw(); $("#msg").textContent = "Added to cart";
+  clearTimeout(add.t); add.t = setTimeout(()=>$("#msg").textContent="",1500);
+}
+const sum = () => cart.reduce((n,i)=>n+i.price*i.qty,0);
+function draw(){
+  try { localStorage.setItem("pj-cart", JSON.stringify(cart)); } catch {}
+  $("#count").textContent = cart.reduce((n,i)=>n+i.qty,0);
+  $("#items").innerHTML = cart.map((i,k)=>`<div class="line"><span>${esc(i.name)}<br>${tk(i.price)} × ${i.qty}</span><span><button data-k="${k}" data-d="-1" aria-label="One less">−</button> <button data-k="${k}" data-d="1" aria-label="One more">+</button></span></div>`).join("") || "<p>Your cart is empty. Add a product to order.</p>";
+  $("#order").hidden = !cart.length;
+  $("#total").textContent = "Total with delivery: " + tk(sum() + +$("[name=area]").value);
+}
+["All","Clothing","Jersey","Gadget"].forEach(c=>{
+  const b = document.createElement("button");
+  b.textContent = c; b.setAttribute("aria-pressed", c===cat);
+  b.onclick = ()=>{ cat=c; $("#tools").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); show(); };
+  $("#sort").before(b);
+});
+[["Gold","#ffb30f"],["Rose","#ff6b8b"],["Sky","#8fd3ff"],["White","#ffffff"]].forEach(([n,c])=>{
+  const b = document.createElement("button");
+  b.className="sw"; b.style.background=c; b.setAttribute("aria-label",n);
+  b.onclick=()=>{ color=c; $("#shirt").setAttribute("fill",c); };
+  $("#colors").append(b);
+});
+$("#name").oninput = e => $("#tname").textContent = e.target.value.toUpperCase();
+$("#num").oninput = e => $("#tnum").textContent = e.target.value = e.target.value.replace(/\D/g,"");
+$("#custom").onclick = () => {
+  const c = {"#ffb30f":"Gold","#ff6b8b":"Rose","#8fd3ff":"Sky","#ffffff":"White"}[color];
+  add(`Custom jersey: ${$("#name").value.toUpperCase()} ${$("#num").value}, ${c}, size ${$("#jsize").value}`, 850);
+};
+$("#grid").onclick = e => {
+  const b = e.target.closest("[data-id]"); if (!b) return;
+  const p = P[b.dataset.id], size = b.parentElement.querySelector("select");
+  add(p.name + (size?`, size ${size.value}`:""), p.price);
+};
+$("#items").onclick = e => {
+  const {k,d} = e.target.dataset; if (k===undefined) return;
+  if ((cart[k].qty += +d) < 1) cart.splice(k,1);
+  draw();
+};
+$("#q").oninput = $("#sort").onchange = show;
+$("#open").onclick = ()=>$("#cart").showModal();
+$("#close").onclick = ()=>$("#cart").close();
+$("[name=area]").onchange = draw;
+$("#order").onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const text = ["New order, PJ Zone", ...cart.map(i=>`${i.qty} × ${i.name} = ${tk(i.price*i.qty)}`),
+    "Total with delivery: "+tk(sum()+ +f.get("area")), "Name: "+f.get("n"), "Mobile: "+f.get("ph"), "Address: "+f.get("ad")].join("\n");
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`,"_blank","noopener");
+};
+show(); draw();
+</script>
+</body>
+</html>
