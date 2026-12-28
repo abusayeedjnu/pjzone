@@ -20,9 +20,9 @@ const PRODUCTS = [
 const ART = {
   tee:"M30 15 10 28l9 16 9-5v46h44V39l9 5 9-16-20-13q-20 14-40 0z",
   shirt:"M30 14 12 24l10 22 10-5v59h36V41l10 5 10-22-18-10-15 12H45zM50 26v74",
-  hoodie:"M28 24q22-21 44 0l18 13-10 18-10-7v52H30V48l-10 7L10 37zm22-16q-20 20 0 40 20-20 0-40z",
+  hoodie:"M36 26C34 2 66 2 64 26l18 8 12 40-13 4-9-25v39H28V53l-9 25-13-4 12-40zM42 26q8 14 16 0 2-16-8-16t-8 16zM36 66h28l5 16H31z",
   jersey:"M32 10 8 22l8 20 10-4v52h48V38l10 4 8-20-24-12-18 14z",
-  buds:"M20 25a14 14 0 1 1 14 26v32h-9V50a14 14 0 0 1-5-25zm60 0a14 14 0 1 0-14 26v32h9V50a14 14 0 0 0 5-25z",
+  buds:"M18 52h64v18q0 20-20 20H38q-20 0-20-20zM30 12a10 10 0 0 1 6 18v20h-9V30a10 10 0 0 1 3-18zm40 0a10 10 0 0 0-6 18v20h9V30a10 10 0 0 0-3-18z",
   watch:"M36 5h28v20q10 3 10 13v24q0 10-10 13v20H36V75q-10-3-10-13V38q0-10 10-13z",
   bank:"M28 8h44q8 0 8 8v68q0 8-8 8H28q-8 0-8-8V16q0-8 8-8z"
 };
@@ -35,7 +35,7 @@ const escapeHtml = value => String(value).replace(/[&<>"]/g, character => `&#${c
 let category = "All";
 let cart = readStorage("pj-cart", []);
 let wishlist = readStorage("pj-wishlist", []);
-let jerseyColor = "#ef6a3a";
+let jerseyColor = "Blue";
 
 function readStorage(key, fallback) {
   try {
@@ -56,6 +56,8 @@ function writeStorage(key, value) {
 
 function toast(message) {
   const notice = $("#msg");
+  const open = document.querySelector("dialog[open]");
+  (open || document.body).append(notice);
   notice.textContent = message;
   notice.classList.add("show");
   clearTimeout(toast.timeout);
@@ -67,7 +69,7 @@ function showProducts() {
   const sort = Number($("#sort").value);
   const list = PRODUCTS
     .filter(product =>
-      (category === "All" || product.category === category) &&
+      (query || category === "All" || (category === "Saved" ? wishlist.includes(product.id) : product.category === category)) &&
       `${product.name} ${product.category}`.toLowerCase().includes(query)
     )
     .sort((a, b) => sort ? (a.price - b.price) * sort : a.id - b.id);
@@ -77,7 +79,7 @@ function showProducts() {
     const discount = product.old ? Math.round((1 - product.price / product.old) * 100) : 0;
     return `
       <article class="product">
-        <div class="product-media" style="background:${product.bg}">
+        <div class="product-media" data-open="${product.id}" style="background:${product.bg}">
           ${discount ? `<span class="badge">${discount}% off</span>` : ""}
           <button class="wish ${saved ? "saved" : ""}" data-wish="${product.id}"
                   aria-label="${saved ? "Remove" : "Save"} ${product.name}"
@@ -91,13 +93,45 @@ function showProducts() {
         <div class="product-info">
           <div>
             <h3>${escapeHtml(product.name)}</h3>
-            <p>${product.category === "Gadget" ? "One size" : "Regular fit · S–XL"}</p>
+            ${sizePicker(product)}
           </div>
           <div class="price">${money(product.price)}${product.old ? `<s>${money(product.old)}</s>` : ""}</div>
         </div>
       </article>`;
   }).join("") || '<p style="padding:30px 0">No products match your search.</p>';
 }
+
+function sizePicker(product) {
+  if (product.category === "Gadget") return "<p>One size</p>";
+  return `<select class="psize" aria-label="Size for ${product.name}"><option value="">Select size</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>`;
+}
+
+function addProduct(product, scope) {
+  const picker = scope.querySelector(".psize");
+  if (picker && !picker.value) {
+    toast("Select a size first");
+    picker.focus();
+    return;
+  }
+  addToCart(picker ? `${product.name} · ${picker.value}` : product.name, product.price);
+}
+
+function openDetail(product) {
+  $("#detail-body").innerHTML = product ? `
+    <div class="detail-art" style="background:${product.bg}"><svg viewBox="0 0 100 100"><path d="${ART[product.art]}"/></svg></div>
+    <h2>${product.name}</h2><p class="price">${money(product.price)}</p>${sizePicker(product)}
+    <button class="custom-add" data-detail-add="${product.id}">Add to bag</button>` : "<h2>Size guide</h2>";
+  $("#guide").hidden = product?.category === "Gadget";
+  $("#guide").open = !product;
+  $("#detail").showModal();
+}
+
+$("#detail").addEventListener("click", event => {
+  const add = event.target.closest("[data-detail-add]");
+  if (add) addProduct(PRODUCTS[add.dataset.detailAdd], $("#detail"));
+  if (event.target.closest("[data-close]") || event.target === $("#detail")) $("#detail").close();
+});
+$$("[data-size-guide]").forEach(button => button.addEventListener("click", () => openDetail()));
 
 function subtotal() {
   return cart.reduce((total, item) => total + item.price * item.qty, 0);
@@ -183,8 +217,9 @@ $("#focusSearch").addEventListener("click", () => {
 $("#grid").addEventListener("click", event => {
   const addButton = event.target.closest("[data-id]");
   if (addButton) {
-    const product = PRODUCTS[Number(addButton.dataset.id)];
-    addToCart(product.category === "Gadget" ? product.name : `${product.name} · M`, product.price);
+    addProduct(PRODUCTS[addButton.dataset.id], addButton.closest(".product"));
+  } else if (event.target.closest("[data-open]") && !event.target.closest("[data-wish]")) {
+    openDetail(PRODUCTS[event.target.closest("[data-open]").dataset.open]);
   }
 
   const wishButton = event.target.closest("[data-wish]");
@@ -259,10 +294,10 @@ $("#order").addEventListener("submit", event => {
 });
 
 [
-  ["Orange","#ef6a3a"],
-  ["Blue","#3d57dc"],
-  ["Gold","#e2ad38"],
-  ["Mint","#7ec3a5"]
+  ["Blue","#1C9BD8"],
+  ["Navy","#0b1f4d"],
+  ["Gold","#b98a2e"],
+  ["Red","#c8323c"]
 ].forEach(([name, color], index) => {
   const button = document.createElement("button");
   button.type = "button";
@@ -271,8 +306,8 @@ $("#order").addEventListener("submit", event => {
   button.setAttribute("aria-label", name);
   button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
   button.addEventListener("click", () => {
-    jerseyColor = color;
-    $("#shirt").setAttribute("fill", color);
+    jerseyColor = name;
+    $$(".shirt").forEach(shirt => shirt.setAttribute("fill", color));
     $$(".swatch").forEach(swatch => {
       const active = swatch === button;
       swatch.classList.toggle("active", active);
@@ -292,7 +327,7 @@ $("#num").addEventListener("input", event => {
 $("#customAdd").addEventListener("click", () => {
   const name = $("#name").value.trim().toUpperCase() || "JERSEY";
   const number = $("#num").value || "0";
-  addToCart(`Custom jersey · ${name} ${number} · ${$("#size").value}`, 850);
+  addToCart(`Custom jersey · ${name} ${number} · ${jerseyColor} · ${$("#design").value} · ${$("#size").value}`, 850);
 });
 
 $("#mobileMenu").addEventListener("click", () => {
@@ -307,3 +342,13 @@ $("#cart").addEventListener("click", event => {
 $("#year").textContent = new Date().getFullYear();
 showProducts();
 renderCart();
+
+const PATTERNS = {
+  Plain: "",
+  Stripes: "M30 0h8v100h-8zM46 0h8v100h-8zM62 0h8v100h-8z",
+  Chevron: "M0 36 50 62 100 36v14L50 76 0 50z",
+  Sash: "M10 90 75 0h16L26 90z"
+};
+$("#design").addEventListener("change", event => {
+  $$(".pattern").forEach(path => path.setAttribute("d", PATTERNS[event.target.value]));
+});

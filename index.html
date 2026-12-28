@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Premium Zone - clothing, jerseys and gadgets delivered across Bangladesh.">
-  <meta name="theme-color" content="#f3f0e8">
+  <meta name="theme-color" content="#051230">
+  <meta property="og:title" content="Premium Zone">
+  <meta property="og:description" content="Clothing, jerseys and gadgets delivered across Bangladesh.">
+  <meta property="og:image" content="assets/premium-zone-banner.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23051230'/><text x='16' y='22' font-size='15' text-anchor='middle' fill='%23D4A94A' font-family='sans-serif' font-weight='bold'>PZ</text></svg>">
   <title>Premium Zone | Everyday Essentials</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,21 +55,13 @@
             <h2>Move in<br>comfort.</h2>
             <p>Seasonal clothing</p>
             <a href="#catalog" data-side="Clothing" aria-label="Shop clothing">↗</a>
-            <svg class="shoe-art" viewBox="0 0 180 140" aria-hidden="true">
-              <path d="M14 82c44 2 62-12 86-45 8-11 17-17 28-10l34 28c10 8 7 24-5 29l-31 13H14z" fill="#e9dfce"/>
-              <path d="M14 82h135l10 26H24c-10 0-14-8-10-26z" fill="#fffaf0"/>
-              <path d="M40 71h58" stroke="#ef6a3a" stroke-width="7"/>
-            </svg>
+            <img class="side-art" src="assets/hoodie.webp" alt="">
           </article>
           <article class="side-card">
             <h2>Smart picks,<br>better days.</h2>
             <p>Tech essentials</p>
             <a href="#catalog" data-side="Gadget" aria-label="Shop gadgets">↗</a>
-            <svg class="gadget-art" viewBox="0 0 180 140" aria-hidden="true">
-              <rect x="62" y="18" width="56" height="104" rx="25" fill="#d9dffa"/>
-              <rect x="70" y="27" width="40" height="72" rx="18" fill="#171914"/>
-              <circle cx="90" cy="109" r="4" fill="#c9ff51"/>
-            </svg>
+            <img class="side-art" src="assets/gadgets.webp" alt="">
           </article>
         </aside>
       </div>
@@ -80,6 +76,7 @@
           <button class="chip" data-cat="Clothing">Clothing</button>
           <button class="chip" data-cat="Jersey">Jerseys</button>
           <button class="chip" data-cat="Gadget">Gadgets</button>
+          <button class="chip" data-cat="Saved">♡ Saved</button>
           <select class="sort" id="sort" aria-label="Sort products">
             <option value="0">Featured</option>
             <option value="1">Price: low to high</option>
@@ -92,10 +89,10 @@
 
     <section class="wrap customizer" id="customizer" aria-labelledby="customizer-title">
       <div class="custom-preview">
-        <svg viewBox="0 0 100 100" role="img" aria-label="Custom jersey preview">
-          <path id="shirt" fill="#ef6a3a" d="M32 8 8 20l8 20 10-4v56h48V36l10 4 8-20L68 8Q50 22 32 8z"/>
-          <text id="tname" x="50" y="40" text-anchor="middle" font-family="DM Sans" font-size="9" font-weight="800" fill="#171914">SAYEED</text>
-          <text id="tnum" x="50" y="72" text-anchor="middle" font-family="Instrument Serif" font-size="30" fill="#171914">10</text>
+        <svg viewBox="0 0 200 112" role="img" aria-label="Jersey front and back preview">
+          <defs><clipPath id="clip"><path d="M32 8 8 20l8 20 10-4v56h48V36l10 4 8-20L68 8Q50 22 32 8z"/></clipPath></defs>
+          <g><path class="shirt" fill="#1C9BD8" d="M32 8 8 20l8 20 10-4v56h48V36l10 4 8-20L68 8Q50 22 32 8z"/><path class="pattern" clip-path="url(#clip)"/><text x="62" y="36" text-anchor="middle" font-size="7" font-weight="800" fill="#D4A94A">PZ</text><text class="side" x="50" y="106">Front</text></g>
+          <g transform="translate(100)"><path class="shirt" fill="#1C9BD8" d="M32 8 8 20l8 20 10-4v56h48V36l10 4 8-20L68 8Q50 22 32 8z"/><path class="pattern" clip-path="url(#clip)"/><text id="tname" class="print" x="50" y="38" font-size="8">SAYEED</text><text id="tnum" class="print" x="50" y="70" font-size="28">10</text><text class="side" x="50" y="106">Back</text></g>
         </svg>
       </div>
       <div class="custom-panel">
@@ -107,6 +104,7 @@
           <input id="num" maxlength="2" value="10" inputmode="numeric" aria-label="Number on jersey">
         </div>
         <div class="colors" id="colors" aria-label="Jersey colors"></div>
+        <select id="design" aria-label="Jersey design"><option>Plain</option><option>Stripes</option><option>Chevron</option><option>Sash</option></select>
         <div class="field-row">
           <select id="size" aria-label="Jersey size">
             <option>S</option><option selected>M</option><option>L</option><option>XL</option>
@@ -116,10 +114,10 @@
       </div>
     </section>
 
-    <section class="wrap trust" aria-label="Shopping benefits">
+    <section class="wrap trust" id="delivery-info" aria-label="Shopping benefits">
       <div><strong>Cash on delivery</strong><span>Pay after checking your parcel</span></div>
       <div><strong>Delivery across Bangladesh</strong><span>Dhaka ৳70 · Outside Dhaka ৳130</span></div>
-      <div><strong>Easy size guidance</strong><span>Need help? Check the size notes before ordering</span></div>
+      <div><strong>Easy size guidance</strong><span>Need help? <button type="button" class="link" data-size-guide>View the size chart</button></span></div>
     </section>
   </main>
 
@@ -128,7 +126,7 @@
       <div class="footer-grid">
         <div><h2>PREMIUM ZONE</h2></div>
         <div><h3>Shop</h3><a href="#catalog">New arrivals</a><a href="#catalog">Clothing</a><a href="#catalog">Jerseys</a></div>
-        <div><h3>Support</h3><a href="#customizer">Custom jersey</a><a href="#catalog">Delivery</a><a href="mailto:hello@premiumzone.com">Contact</a></div>
+        <div><h3>Support</h3><a href="#customizer">Custom jersey</a><a href="#delivery-info">Delivery</a><a href="mailto:hello@premiumzone.com">Contact</a></div>
       </div>
       <div class="copyright">© <span id="year"></span> Premium Zone. All rights reserved.</div>
     </div>
@@ -158,6 +156,8 @@
     </form>
   </dialog>
 
+  <dialog id="detail" class="modal" aria-label="Product details"><button class="cart-close" data-close aria-label="Close">×</button><div id="detail-body"></div>
+    <details id="guide"><summary>Size chart (inches)</summary><table><tr><th>Size</th><th>Chest</th><th>Length</th></tr><tr><td>S</td><td>36</td><td>26</td></tr><tr><td>M</td><td>38</td><td>27</td></tr><tr><td>L</td><td>40</td><td>28</td></tr><tr><td>XL</td><td>42</td><td>29</td></tr></table><small>Sample measurements. Replace with your own before launch.</small></details></dialog>
   <div id="msg" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
