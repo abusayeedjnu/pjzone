@@ -1,7 +1,7 @@
 "use strict";
 
 const STORE = {
-  whatsappNumber: "8801XXXXXXXXX",
+  whatsappNumber: "8801571312142",
   delivery: { dhaka: 70, outside: 130 }
 };
 
@@ -265,7 +265,6 @@ $("#clearCart").addEventListener("click", () => {
 });
 
 const hasWhatsApp = () => /^8801[3-9][0-9]{8}$/.test(STORE.whatsappNumber);
-if (!hasWhatsApp()) $("#order [type=submit]").textContent = "Place order";
 
 // Stays on screen until the customer closes the bag or adds something new.
 function showConfirmation(data, link) {
@@ -275,7 +274,7 @@ function showConfirmation(data, link) {
       <p>Order number: <strong>${escapeHtml(data.order_number)}</strong></p>
       <p>Total: <strong>${money(data.total)}</strong> (cash on delivery)</p>
       <p>Please save your order number.</p>
-      ${link ? `<a href="${link}" target="_blank" rel="noopener">Send on WhatsApp too</a>` : ""}
+      ${link ? `<a href="${link}" target="_blank" rel="noopener">Send order on WhatsApp</a>` : ""}
     </div>`;
 }
 
