@@ -1,30 +1,7 @@
 "use strict";
 
-const defaults = [
-  { id: 0, name: "Classic cotton T-shirt", category: "Clothing", art: "tee", price: 390, old: 490, bg: "#dfe7dc", status: "Published", image: "" },
-  { id: 1, name: "Casual check shirt", category: "Clothing", art: "shirt", price: 950, old: 1200, bg: "#eadbe0", status: "Published", image: "" },
-  { id: 2, name: "Winter heavyweight hoodie", category: "Clothing", art: "hoodie", price: 1350, old: 1600, bg: "#dfe3ef", status: "Published", image: "assets/hoodie.webp" },
-  { id: 3, name: "Home team jersey", category: "Jersey", art: "jersey", price: 750, old: 900, bg: "#f3dfb6", status: "Published", image: "" },
-  { id: 4, name: "Away team jersey", category: "Jersey", art: "jersey", price: 750, old: 900, bg: "#cfe4ec", status: "Published", image: "" },
-  { id: 5, name: "Retro club jersey", category: "Jersey", art: "jersey", price: 890, old: 0, bg: "#dfd8ec", status: "Published", image: "" },
-  { id: 6, name: "Wireless everyday earbuds", category: "Gadget", art: "buds", price: 1450, old: 1800, bg: "#dae6e5", status: "Published", image: "assets/gadgets.webp" },
-  { id: 7, name: "Minimal smart watch", category: "Gadget", art: "watch", price: 2200, old: 2700, bg: "#dde8d7", status: "Published", image: "" },
-  { id: 8, name: "20,000mAh power bank", category: "Gadget", art: "bank", price: 1700, old: 0, bg: "#eee1d2", status: "Published", image: "" }
-];
-
-const read = (key, fallback) => {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return value ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
-let products = read("pj-products", defaults);
-if (!Array.isArray(products) || !products.length) products = defaults;
-let orders = read("pj-orders", []);
-let uploadedImage = "";
+let products = [];
+let orders = [];
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -49,14 +26,14 @@ function setView(name) {
 }
 
 function renderDashboard() {
-  const sales = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+  const sales = orders.filter(order => order.status !== "Cancelled").reduce((sum, order) => sum + Number(order.total || 0), 0);
   $("#salesStat").textContent = money(sales);
   $("#ordersStat").textContent = orders.length;
   $("#productsStat").textContent = products.filter(product => product.status !== "Draft").length;
-  $("#salesNote").textContent = orders.length ? `${orders.length} completed checkout${orders.length === 1 ? "" : "s"}` : "No orders yet";
+  $("#salesNote").textContent = orders.length ? `${orders.length} order${orders.length === 1 ? "" : "s"}` : "No orders yet";
 
   $("#recentOrders").innerHTML = orders.length
-    ? [...orders].reverse().slice(0, 5).map(order => `
+    ? orders.slice(0, 5).map(order => `
       <div class="order-row"><strong>#${escapeHtml(order.id)}</strong><div><strong>${escapeHtml(order.customer)}</strong><br><span>${escapeHtml(order.date)}</span></div><span class="amount">${money(order.total)}</span></div>
     `).join("")
     : '<p class="empty">New store orders will appear here.</p>';
@@ -95,7 +72,7 @@ function renderProducts() {
 
 function renderOrders() {
   const query = $("#orderSearch").value.trim().toLowerCase();
-  const rows = [...orders].reverse().filter(order =>
+  const rows = orders.filter(order =>
     `${order.id} ${order.customer} ${order.phone} ${order.address}`.toLowerCase().includes(query)
   );
   $("#orderTable").innerHTML = rows.map(order => `
@@ -104,7 +81,7 @@ function renderOrders() {
       <td><strong>${escapeHtml(order.customer)}</strong><br><span>${escapeHtml(order.phone)}</span></td>
       <td>${escapeHtml(order.items || "")}</td>
       <td><strong>${money(order.total)}</strong></td>
-      <td><span class="badge-status published">${escapeHtml(order.status || "Received")}</span></td>
+      <td><select data-status="${order.dbId}" aria-label="Order status">${["Received","Confirmed","Shipped","Delivered","Cancelled"].map(s => `<option${s === order.status ? " selected" : ""}>${s}</option>`).join("")}</select></td>
     </tr>
   `).join("") || '<tr><td colspan="5"><p class="empty">No orders have been received.</p></td></tr>';
 }
@@ -112,7 +89,6 @@ function renderOrders() {
 function openProduct(product) {
   const form = $("#productForm");
   form.reset();
-  uploadedImage = "";
   $("#dialogTitle").textContent = product ? "Edit product" : "Add product";
   form.elements.id.value = product?.id ?? "";
   form.elements.name.value = product?.name || "";
@@ -124,7 +100,7 @@ function openProduct(product) {
   $("#productDialog").showModal();
 }
 
-$$(".nav-item").forEach(item => item.addEventListener("click", () => setView(item.dataset.view)));
+$$("[data-view]").forEach(item => item.addEventListener("click", () => setView(item.dataset.view)));
 $("#menuButton").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
 $("#addProduct").addEventListener("click", () => openProduct());
 $("#closeDialog").addEventListener("click", () => $("#productDialog").close());
@@ -134,64 +110,94 @@ $("#productSearch").addEventListener("input", renderProducts);
 $("#productFilter").addEventListener("change", renderProducts);
 $("#orderSearch").addEventListener("input", renderOrders);
 
-$("#productTable").addEventListener("click", event => {
+async function load() {
+  const [p, o] = await Promise.all([
+    db.from("products").select("*").order("id"),
+    db.from("orders").select("*").order("created_at", {ascending: false})
+  ]);
+  if (p.error || o.error) return toast("Could not load data");
+  products = p.data.map(fromRow);
+  orders = o.data.map(row => ({...row, dbId: row.id, id: row.order_number,
+    date: new Date(row.created_at).toLocaleDateString("en-BD", {day: "2-digit", month: "short", year: "numeric"})}));
+  renderDashboard();
+  renderProducts();
+  renderOrders();
+}
+
+async function start() {
+  const {data: {session}} = await db.auth.getSession();
+  if (!session) return;
+  const {data: admin} = await db.rpc("is_admin");
+  if (!admin) {
+    await db.auth.signOut();
+    $("#loginError").textContent = "This account is not an admin.";
+    return;
+  }
+  document.body.classList.remove("locked");
+  await load();
+}
+
+$("#login").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const {error} = await db.auth.signInWithPassword({email: form.get("email"), password: form.get("password")});
+  $("#loginError").textContent = error ? error.message : "";
+  if (!error) start();
+});
+$("#logout").addEventListener("click", async () => {
+  await db.auth.signOut();
+  location.reload();
+});
+
+$("#productTable").addEventListener("click", async event => {
   const edit = event.target.closest("[data-edit]");
   const remove = event.target.closest("[data-delete]");
   if (edit) openProduct(products.find(product => product.id === Number(edit.dataset.edit)));
-  if (remove) {
-    const product = products.find(item => item.id === Number(remove.dataset.delete));
-    if (product && confirm(`Delete "${product.name}"?`)) {
-      products = products.filter(item => item.id !== product.id);
-      write("pj-products", products);
-      renderProducts();
-      renderDashboard();
-      toast("Product deleted");
-    }
-  }
+  if (!remove) return;
+  const product = products.find(item => item.id === Number(remove.dataset.delete));
+  if (!product || !confirm(`Delete "${product.name}"?`)) return;
+  const {error} = await db.from("products").delete().eq("id", product.id);
+  if (error) return toast("Delete failed");
+  await load();
+  toast("Product deleted");
 });
 
-$("#productForm").elements.upload.addEventListener("change", event => {
-  const file = event.target.files[0];
-  if (!file) return;
-  if (file.size > 900000) {
-    toast("Choose an image smaller than 900 KB");
-    event.target.value = "";
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    uploadedImage = String(reader.result);
-    $("#productForm").elements.image.value = uploadedImage;
-  };
-  reader.readAsDataURL(file);
+$("#orderTable").addEventListener("change", async event => {
+  const select = event.target.closest("[data-status]");
+  if (!select) return;
+  const {error} = await db.from("orders").update({status: select.value}).eq("id", Number(select.dataset.status));
+  await load();
+  toast(error ? "Update failed" : "Order updated");
 });
 
-$("#productForm").addEventListener("submit", event => {
+$("#productForm").addEventListener("submit", async event => {
   event.preventDefault();
   const form = new FormData(event.currentTarget);
-  const idValue = form.get("id");
-  const existing = idValue === "" ? null : products.find(product => product.id === Number(idValue));
-  const id = existing ? existing.id : (products.reduce((max, product) => Math.max(max, Number(product.id) || 0), -1) + 1);
-  const product = {
-    id,
-    name: String(form.get("name")).trim(),
-    category: String(form.get("category")),
-    status: String(form.get("status")),
-    price: Number(form.get("price")),
-    old: Number(form.get("old") || 0),
-    image: uploadedImage || String(form.get("image") || "").trim(),
-    art: existing?.art || "tee",
-    bg: existing?.bg || "#e3e7ef"
-  };
-
-  if (existing) {
-    products = products.map(item => item.id === id ? product : item);
-  } else {
-    products.push(product);
+  const id = form.get("id");
+  let image = String(form.get("image") || "").trim();
+  const file = form.get("upload");
+  if (file && file.size) {
+    if (file.size > 1048576) return toast("Choose an image smaller than 1 MB");
+    const path = `${crypto.randomUUID()}.${file.type.split("/")[1]}`;
+    const {error} = await db.storage.from("product-images").upload(path, file);
+    if (error) return toast("Image upload failed");
+    image = db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
   }
-  write("pj-products", products);
+  const row = {
+    name: String(form.get("name")).trim(),
+    category: form.get("category"),
+    status: form.get("status"),
+    price: Number(form.get("price")),
+    old_price: Number(form.get("old") || 0),
+    image
+  };
+  const {error} = id
+    ? await db.from("products").update(row).eq("id", Number(id))
+    : await db.from("products").insert(row);
+  if (error) return toast("Save failed");
   $("#productDialog").close();
-  renderProducts();
-  renderDashboard();
-  toast(existing ? "Product updated" : "Product published");
+  await load();
+  toast("Product saved");
 });
+
+start();

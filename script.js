@@ -5,37 +5,7 @@ const STORE = {
   delivery: { dhaka: 70, outside: 130 }
 };
 
-const DEFAULT_PRODUCTS = [
-  ["Classic cotton T-shirt","Clothing","tee",390,490,"#dfe7dc"],
-  ["Casual check shirt","Clothing","shirt",950,1200,"#eadbe0"],
-  ["Winter heavyweight hoodie","Clothing","hoodie",1350,1600,"#dfe3ef"],
-  ["Home team jersey","Jersey","jersey",750,900,"#f3dfb6"],
-  ["Away team jersey","Jersey","jersey",750,900,"#cfe4ec"],
-  ["Retro club jersey","Jersey","jersey",890,0,"#dfd8ec"],
-  ["Wireless everyday earbuds","Gadget","buds",1450,1800,"#dae6e5"],
-  ["Minimal smart watch","Gadget","watch",2200,2700,"#dde8d7"],
-  ["20,000mAh power bank","Gadget","bank",1700,0,"#eee1d2"]
-].map(([name,category,art,price,old,bg],id)=>({id,name,category,art,price,old,bg}));
-
-const storedProducts = (() => {
-  try {
-    const saved = JSON.parse(localStorage.getItem("pj-products"));
-    return Array.isArray(saved) && saved.length ? saved : null;
-  } catch {
-    return null;
-  }
-})();
-
-const PRODUCTS = (storedProducts || DEFAULT_PRODUCTS.map((product, id) => ({
-  id,
-  name: product.name,
-  category: product.category,
-  art: product.art,
-  price: product.price,
-  old: product.old,
-  bg: product.bg
-}))).map((product, id) => ({...product, id}))
-  .filter(product => product.status !== "Draft");
+let PRODUCTS = [];
 
 const ART = {
   tee:"M30 15 10 28l9 16 9-5v46h44V39l9 5 9-16-20-13q-20 14-40 0z",
@@ -53,7 +23,7 @@ const money = amount => "৳" + amount.toLocaleString("en-IN");
 const escapeHtml = value => String(value).replace(/[&<>"]/g, character => `&#${character.charCodeAt(0)};`);
 
 let category = "All";
-let cart = readStorage("pj-cart", []);
+let cart = readStorage("pj-cart", []).filter(item => item.id != null || item.custom);
 let wishlist = readStorage("pj-wishlist", []);
 let jerseyColor = "Blue";
 
@@ -102,13 +72,13 @@ function showProducts() {
         <div class="product-media" data-open="${product.id}" style="background:${product.bg}">
           ${discount ? `<span class="badge">${discount}% off</span>` : ""}
           <button class="wish ${saved ? "saved" : ""}" data-wish="${product.id}"
-                  aria-label="${saved ? "Remove" : "Save"} ${product.name}"
+                  aria-label="${saved ? "Remove" : "Save"} ${escapeHtml(product.name)}"
                   aria-pressed="${saved}">${saved ? "♥" : "♡"}</button>
           ${product.image
             ? `<img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">`
             : `<svg viewBox="0 0 100 100" aria-hidden="true"
                  fill="${product.category === "Gadget" ? "#171914" : "#3d57dc"}">
-                <path d="${ART[product.art]}"/>
+                <path d="${ART[product.art] || ART.tee}"/>
               </svg>`}
           <button class="quick" data-id="${product.id}">Quick add</button>
         </div>
@@ -123,9 +93,11 @@ function showProducts() {
   }).join("") || '<p style="padding:30px 0">No products match your search.</p>';
 }
 
+const findProduct = id => PRODUCTS.find(product => product.id === Number(id));
+
 function sizePicker(product) {
   if (product.category === "Gadget") return "<p>One size</p>";
-  return `<select class="psize" aria-label="Size for ${product.name}"><option value="">Select size</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>`;
+  return `<select class="psize" aria-label="Size for ${escapeHtml(product.name)}"><option value="">Select size</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>`;
 }
 
 function addProduct(product, scope) {
@@ -135,7 +107,7 @@ function addProduct(product, scope) {
     picker.focus();
     return;
   }
-  addToCart(picker ? `${product.name} · ${picker.value}` : product.name, product.price);
+  addToCart(picker ? `${product.name} · ${picker.value}` : product.name, product.price, {id: product.id, size: picker?.value || null});
 }
 
 function openDetail(product) {
@@ -143,9 +115,9 @@ function openDetail(product) {
     <div class="detail-art" style="background:${product.bg}">
       ${product.image
         ? `<img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">`
-        : `<svg viewBox="0 0 100 100"><path d="${ART[product.art]}"/></svg>`}
+        : `<svg viewBox="0 0 100 100"><path d="${ART[product.art] || ART.tee}"/></svg>`}
     </div>
-    <h2>${product.name}</h2><p class="price">${money(product.price)}</p>${sizePicker(product)}
+    <h2>${escapeHtml(product.name)}</h2><p class="price">${money(product.price)}</p>${sizePicker(product)}
     <button class="custom-add" data-detail-add="${product.id}">Add to bag</button>` : "<h2>Size guide</h2>";
   $("#guide").hidden = product?.category === "Gadget";
   $("#guide").open = !product;
@@ -154,7 +126,7 @@ function openDetail(product) {
 
 $("#detail").addEventListener("click", event => {
   const add = event.target.closest("[data-detail-add]");
-  if (add) addProduct(PRODUCTS[add.dataset.detailAdd], $("#detail"));
+  if (add) addProduct(findProduct(add.dataset.detailAdd), $("#detail"));
   if (event.target.closest("[data-close]") || event.target === $("#detail")) $("#detail").close();
 });
 $$("[data-size-guide]").forEach(button => button.addEventListener("click", () => openDetail()));
@@ -163,12 +135,12 @@ function subtotal() {
   return cart.reduce((total, item) => total + item.price * item.qty, 0);
 }
 
-function addToCart(name, price) {
+function addToCart(name, price, meta) {
   const existing = cart.find(item => item.name === name);
   if (existing) {
     existing.qty += 1;
   } else {
-    cart.push({name, price, qty: 1});
+    cart.push({name, price, qty: 1, ...meta});
   }
   renderCart();
   toast("Added to your bag");
@@ -243,9 +215,9 @@ $("#focusSearch").addEventListener("click", () => {
 $("#grid").addEventListener("click", event => {
   const addButton = event.target.closest("[data-id]");
   if (addButton) {
-    addProduct(PRODUCTS[addButton.dataset.id], addButton.closest(".product"));
+    addProduct(findProduct(addButton.dataset.id), addButton.closest(".product"));
   } else if (event.target.closest("[data-open]") && !event.target.closest("[data-wish]")) {
-    openDetail(PRODUCTS[event.target.closest("[data-open]").dataset.open]);
+    openDetail(findProduct(event.target.closest("[data-open]").dataset.open));
   }
 
   const wishButton = event.target.closest("[data-wish]");
@@ -291,55 +263,30 @@ $("#clearCart").addEventListener("click", () => {
   toast("Bag cleared");
 });
 
-$("#order").addEventListener("submit", event => {
+$("#order").addEventListener("submit", async event => {
   event.preventDefault();
-  if (!cart.length) {
-    toast("Your bag is empty");
-    return;
-  }
-  if (STORE.whatsappNumber.includes("X")) {
-    toast("Add the store WhatsApp number before checkout");
-    return;
-  }
-
+  if (!cart.length) return toast("Your bag is empty");
   const form = new FormData(event.currentTarget);
-  const delivery = subtotal() >= 2000 ? 0 : Number(form.get("area"));
-  const message = [
-    "New order — Premium Zone",
-    ...cart.map(item => `${item.qty} × ${item.name} — ${money(item.price * item.qty)}`),
-    `Subtotal: ${money(subtotal())}`,
-    `Delivery: ${money(delivery)}`,
-    `Total: ${money(subtotal() + delivery)}`,
-    `Name: ${form.get("n")}`,
-    `Mobile: ${form.get("ph")}`,
-    `Address: ${form.get("ad")}`,
-    "Payment: Cash on delivery"
-  ].join("\n");
-
-  let orders = [];
-  try {
-    orders = JSON.parse(localStorage.getItem("pj-orders")) || [];
-    if (!Array.isArray(orders)) orders = [];
-  } catch {
-    orders = [];
-  }
-  orders.push({
-    id: "PZ" + String(Date.now()).slice(-6),
-    date: new Date().toLocaleDateString("en-BD", {day:"2-digit", month:"short", year:"numeric"}),
-    customer: form.get("n"),
-    phone: form.get("ph"),
-    address: form.get("ad"),
-    items: cart.map(item => `${item.qty} × ${item.name}`).join(", "),
-    total: subtotal() + delivery,
-    status: "Received"
+  const button = event.currentTarget.querySelector("[type=submit]");
+  button.disabled = true;
+  const {data, error} = await db.rpc("place_order", {
+    p_name: form.get("n"),
+    p_phone: form.get("ph"),
+    p_address: form.get("ad"),
+    p_area: Number(form.get("area")) === STORE.delivery.dhaka ? "dhaka" : "outside",
+    p_items: cart.map(item => item.custom
+      ? {qty: item.qty, size: item.size, custom: item.custom}
+      : {qty: item.qty, size: item.size, id: item.id})
   });
-  try {
-    localStorage.setItem("pj-orders", JSON.stringify(orders));
-  } catch {
-    // The WhatsApp order can still be sent when browser storage is unavailable.
-  }
-
-  window.open(`https://wa.me/${STORE.whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+  button.disabled = false;
+  if (error) return toast(error.code === "P0001" ? error.message : "Order failed. Please try again.");
+  cart = [];
+  renderCart();
+  if (STORE.whatsappNumber.includes("X")) return toast(`Order ${data.order_number} received`);
+  const message = [`New order ${data.order_number} — Premium Zone`, data.items,
+    `Total: ${money(data.total)}`, `Name: ${form.get("n")}`, `Mobile: ${form.get("ph")}`,
+    `Address: ${form.get("ad")}`, "Payment: Cash on delivery"].join("\n");
+  location.href = `https://wa.me/${STORE.whatsappNumber}?text=${encodeURIComponent(message)}`;
 });
 
 [
@@ -376,7 +323,7 @@ $("#num").addEventListener("input", event => {
 $("#customAdd").addEventListener("click", () => {
   const name = $("#name").value.trim().toUpperCase() || "JERSEY";
   const number = $("#num").value || "0";
-  addToCart(`Custom jersey · ${name} ${number} · ${jerseyColor} · ${$("#design").value} · ${$("#size").value}`, 850);
+  addToCart(`Custom jersey · ${name} ${number} · ${jerseyColor} · ${$("#design").value} · ${$("#size").value}`, 850, {custom: `${name} ${number} · ${jerseyColor} · ${$("#design").value}`, size: $("#size").value});
 });
 
 $("#mobileMenu").addEventListener("click", () => {
@@ -401,3 +348,11 @@ const PATTERNS = {
 $("#design").addEventListener("change", event => {
   $$(".pattern").forEach(path => path.setAttribute("d", PATTERNS[event.target.value]));
 });
+
+async function loadProducts() {
+  const {data, error} = await db.from("products").select("*").eq("status", "Published").order("id");
+  if (error) return toast("Could not load products. Please refresh.");
+  PRODUCTS = data.map(fromRow);
+  showProducts();
+}
+loadProducts();
