@@ -26,7 +26,7 @@ function setView(name) {
 }
 
 function renderDashboard() {
-  const sales = orders.filter(order => order.status !== "Cancelled").reduce((sum, order) => sum + Number(order.total || 0), 0);
+  const sales = orders.filter(order => order.status === "Delivered").reduce((sum, order) => sum + Number(order.total || 0), 0);
   $("#salesStat").textContent = money(sales);
   $("#ordersStat").textContent = orders.length;
   $("#productsStat").textContent = products.filter(product => product.status !== "Draft").length;
@@ -78,7 +78,7 @@ function renderOrders() {
   $("#orderTable").innerHTML = rows.map(order => `
     <tr>
       <td><strong>#${escapeHtml(order.id)}</strong><br><small style="color:#9aa1af">${escapeHtml(order.date)}</small></td>
-      <td><strong>${escapeHtml(order.customer)}</strong><br><span>${escapeHtml(order.phone)}</span></td>
+      <td class="customer"><strong>${escapeHtml(order.customer)}</strong><br><a href="tel:${escapeHtml(order.phone)}">${escapeHtml(order.phone)}</a><br><span>${escapeHtml(order.address || "")}</span></td>
       <td>${escapeHtml(order.items || "")}</td>
       <td><strong>${money(order.total)}</strong></td>
       <td><select data-status="${order.dbId}" aria-label="Order status">${["Received","Confirmed","Shipped","Delivered","Cancelled"].map(s => `<option${s === order.status ? " selected" : ""}>${s}</option>`).join("")}</select></td>
@@ -159,6 +159,21 @@ $("#orderTable").addEventListener("change", async event => {
   toast(error ? "Update failed" : "Order updated");
 });
 
+// Phone photos are often several MB; resize them to fit the 1 MB limit.
+async function shrink(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("resize failed")), "image/jpeg", .85));
+}
+
 $("#productForm").addEventListener("submit", async event => {
   event.preventDefault();
   const form = new FormData(event.currentTarget);
@@ -166,9 +181,10 @@ $("#productForm").addEventListener("submit", async event => {
   let image = String(form.get("image") || "").trim();
   const file = form.get("upload");
   if (file && file.size) {
-    if (file.size > 1048576) return toast("Choose an image smaller than 1 MB");
-    const path = `${crypto.randomUUID()}.${file.type.split("/")[1]}`;
-    const {error} = await db.storage.from("product-images").upload(path, file);
+    let photo;
+    try { photo = await shrink(file); } catch { return toast("Use a JPG, PNG or WebP photo"); }
+    const path = `${crypto.randomUUID()}.${photo.type.split("/")[1]}`;
+    const {error} = await db.storage.from("product-images").upload(path, photo, {contentType: photo.type});
     if (error) return toast("Image upload failed");
     image = db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
   }
@@ -180,6 +196,7 @@ $("#productForm").addEventListener("submit", async event => {
     old_price: Number(form.get("old") || 0),
     image
   };
+  if (!id) row.art = {Clothing: "tee", Jersey: "jersey", Gadget: "bank"}[row.category];
   const {error} = id
     ? await db.from("products").update(row).eq("id", Number(id))
     : await db.from("products").insert(row);

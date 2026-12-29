@@ -8,7 +8,7 @@ A responsive static storefront for clothing, jerseys and gadgets.
 - `styles.css` - complete responsive design
 - `script.js` - products, filtering, wishlist, cart and WhatsApp checkout
 - `admin-login.html`, `admin-login.css`, `admin-login.js` - redesigned admin sign-in screen
-- `admin.html`, `admin.css`, `admin.js` - local admin portal for product publishing and order tracking
+- `admin.html`, `admin.css`, `admin.js` - admin portal for product publishing and order tracking
 - `assets/premium-zone-banner.jpg` - the Premium Zone hero campaign artwork
 
 ## Run locally
@@ -34,4 +34,4 @@ Open `/admin-login.html` locally or use the Admin portal link in the website foo
 - Upload local product artwork or use an image URL
 - Track WhatsApp checkout orders received in the current browser
 
-The current static build stores admin products and demo orders in `localStorage`. It is suitable for a single-device demo, but not as an authenticated production backend. Production publishing and secure admin authentication require a server/database.
+Products, orders, images and admin sign-in use Supabase (see `supabase-config.js`). Row Level Security restricts admin data to listed admins.

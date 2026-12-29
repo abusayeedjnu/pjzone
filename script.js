@@ -62,7 +62,7 @@ function showProducts() {
       (query || category === "All" || (category === "Saved" ? wishlist.includes(product.id) : product.category === category)) &&
       `${product.name} ${product.category}`.toLowerCase().includes(query)
     )
-    .sort((a, b) => sort ? (a.price - b.price) * sort : a.id - b.id);
+    .sort((a, b) => sort ? (a.price - b.price) * sort : b.id - a.id);
 
   $("#grid").innerHTML = list.map(product => {
     const saved = wishlist.includes(product.id);
@@ -137,6 +137,7 @@ function subtotal() {
 
 function addToCart(name, price, meta) {
   const existing = cart.find(item => item.name === name);
+  if (existing ? existing.qty >= 20 : cart.length >= 20) return toast("Bag limit reached (20)");
   if (existing) {
     existing.qty += 1;
   } else {
@@ -249,7 +250,7 @@ $("#items").addEventListener("click", event => {
   const quantityButton = event.target.closest("[data-change]");
   if (quantityButton) {
     const index = Number(quantityButton.dataset.index);
-    cart[index].qty += Number(quantityButton.dataset.change);
+    cart[index].qty = Math.min(20, cart[index].qty + Number(quantityButton.dataset.change));
     if (cart[index].qty < 1) cart.splice(index, 1);
     renderCart();
   }
@@ -262,6 +263,21 @@ $("#clearCart").addEventListener("click", () => {
   renderCart();
   toast("Bag cleared");
 });
+
+const hasWhatsApp = () => /^8801[3-9][0-9]{8}$/.test(STORE.whatsappNumber);
+if (!hasWhatsApp()) $("#order [type=submit]").textContent = "Place order";
+
+// Stays on screen until the customer closes the bag or adds something new.
+function showConfirmation(data, link) {
+  $("#items").innerHTML = `
+    <div class="confirm">
+      <h3>Order placed</h3>
+      <p>Order number: <strong>${escapeHtml(data.order_number)}</strong></p>
+      <p>Total: <strong>${money(data.total)}</strong> (cash on delivery)</p>
+      <p>Please save your order number.</p>
+      ${link ? `<a href="${link}" target="_blank" rel="noopener">Send on WhatsApp too</a>` : ""}
+    </div>`;
+}
 
 $("#order").addEventListener("submit", async event => {
   event.preventDefault();
@@ -282,11 +298,11 @@ $("#order").addEventListener("submit", async event => {
   if (error) return toast(error.code === "P0001" ? error.message : "Order failed. Please try again.");
   cart = [];
   renderCart();
-  if (STORE.whatsappNumber.includes("X")) return toast(`Order ${data.order_number} received`);
+  $("#order").reset();
   const message = [`New order ${data.order_number} — Premium Zone`, data.items,
     `Total: ${money(data.total)}`, `Name: ${form.get("n")}`, `Mobile: ${form.get("ph")}`,
     `Address: ${form.get("ad")}`, "Payment: Cash on delivery"].join("\n");
-  location.href = `https://wa.me/${STORE.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  showConfirmation(data, hasWhatsApp() ? `https://wa.me/${STORE.whatsappNumber}?text=${encodeURIComponent(message)}` : "");
 });
 
 [
@@ -349,10 +365,30 @@ $("#design").addEventListener("change", event => {
   $$(".pattern").forEach(path => path.setAttribute("d", PATTERNS[event.target.value]));
 });
 
+// Keep the saved bag in step with current prices and availability.
+function syncCart() {
+  let changed = false;
+  cart = cart.filter(item => {
+    if (item.custom) return true;
+    const product = findProduct(item.id);
+    if (!product) { changed = true; return false; }
+    const name = item.size ? `${product.name} · ${item.size}` : product.name;
+    if (item.price !== product.price || item.name !== name) {
+      item.price = product.price;
+      item.name = name;
+      changed = true;
+    }
+    return true;
+  });
+  renderCart();
+  if (changed) toast("Your bag was updated with current prices");
+}
+
 async function loadProducts() {
   const {data, error} = await db.from("products").select("*").eq("status", "Published").order("id");
   if (error) return toast("Could not load products. Please refresh.");
   PRODUCTS = data.map(fromRow);
+  syncCart();
   showProducts();
 }
 loadProducts();

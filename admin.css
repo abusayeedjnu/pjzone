@@ -136,3 +136,7 @@ dialog::backdrop { background: rgba(8,20,47,.48); }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .wide { grid-column: auto; }
 }
+
+.order-row{grid-template-columns:110px minmax(0,1fr) auto;gap:8px}
+.customer{min-width:200px;max-width:280px;overflow-wrap:anywhere}
+#orderTable td:nth-child(3){min-width:180px}
