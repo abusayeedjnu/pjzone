@@ -5,7 +5,7 @@ const STORE = {
   delivery: { dhaka: 70, outside: 130 }
 };
 
-const PRODUCTS = [
+const DEFAULT_PRODUCTS = [
   ["Classic cotton T-shirt","Clothing","tee",390,490,"#dfe7dc"],
   ["Casual check shirt","Clothing","shirt",950,1200,"#eadbe0"],
   ["Winter heavyweight hoodie","Clothing","hoodie",1350,1600,"#dfe3ef"],
@@ -16,6 +16,26 @@ const PRODUCTS = [
   ["Minimal smart watch","Gadget","watch",2200,2700,"#dde8d7"],
   ["20,000mAh power bank","Gadget","bank",1700,0,"#eee1d2"]
 ].map(([name,category,art,price,old,bg],id)=>({id,name,category,art,price,old,bg}));
+
+const storedProducts = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("pj-products"));
+    return Array.isArray(saved) && saved.length ? saved : null;
+  } catch {
+    return null;
+  }
+})();
+
+const PRODUCTS = (storedProducts || DEFAULT_PRODUCTS.map((product, id) => ({
+  id,
+  name: product.name,
+  category: product.category,
+  art: product.art,
+  price: product.price,
+  old: product.old,
+  bg: product.bg
+}))).map((product, id) => ({...product, id}))
+  .filter(product => product.status !== "Draft");
 
 const ART = {
   tee:"M30 15 10 28l9 16 9-5v46h44V39l9 5 9-16-20-13q-20 14-40 0z",
@@ -84,10 +104,12 @@ function showProducts() {
           <button class="wish ${saved ? "saved" : ""}" data-wish="${product.id}"
                   aria-label="${saved ? "Remove" : "Save"} ${product.name}"
                   aria-pressed="${saved}">${saved ? "♥" : "♡"}</button>
-          <svg viewBox="0 0 100 100" aria-hidden="true"
-               fill="${product.category === "Gadget" ? "#171914" : "#3d57dc"}">
-            <path d="${ART[product.art]}"/>
-          </svg>
+          ${product.image
+            ? `<img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">`
+            : `<svg viewBox="0 0 100 100" aria-hidden="true"
+                 fill="${product.category === "Gadget" ? "#171914" : "#3d57dc"}">
+                <path d="${ART[product.art]}"/>
+              </svg>`}
           <button class="quick" data-id="${product.id}">Quick add</button>
         </div>
         <div class="product-info">
@@ -118,7 +140,11 @@ function addProduct(product, scope) {
 
 function openDetail(product) {
   $("#detail-body").innerHTML = product ? `
-    <div class="detail-art" style="background:${product.bg}"><svg viewBox="0 0 100 100"><path d="${ART[product.art]}"/></svg></div>
+    <div class="detail-art" style="background:${product.bg}">
+      ${product.image
+        ? `<img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">`
+        : `<svg viewBox="0 0 100 100"><path d="${ART[product.art]}"/></svg>`}
+    </div>
     <h2>${product.name}</h2><p class="price">${money(product.price)}</p>${sizePicker(product)}
     <button class="custom-add" data-detail-add="${product.id}">Add to bag</button>` : "<h2>Size guide</h2>";
   $("#guide").hidden = product?.category === "Gadget";
@@ -289,6 +315,29 @@ $("#order").addEventListener("submit", event => {
     `Address: ${form.get("ad")}`,
     "Payment: Cash on delivery"
   ].join("\n");
+
+  let orders = [];
+  try {
+    orders = JSON.parse(localStorage.getItem("pj-orders")) || [];
+    if (!Array.isArray(orders)) orders = [];
+  } catch {
+    orders = [];
+  }
+  orders.push({
+    id: "PZ" + String(Date.now()).slice(-6),
+    date: new Date().toLocaleDateString("en-BD", {day:"2-digit", month:"short", year:"numeric"}),
+    customer: form.get("n"),
+    phone: form.get("ph"),
+    address: form.get("ad"),
+    items: cart.map(item => `${item.qty} × ${item.name}`).join(", "),
+    total: subtotal() + delivery,
+    status: "Received"
+  });
+  try {
+    localStorage.setItem("pj-orders", JSON.stringify(orders));
+  } catch {
+    // The WhatsApp order can still be sent when browser storage is unavailable.
+  }
 
   window.open(`https://wa.me/${STORE.whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
 });
