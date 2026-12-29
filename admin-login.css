@@ -1,0 +1,88 @@
+:root {
+  --navy: #08142f;
+  --navy-soft: #10203f;
+  --paper: #f6f7fa;
+  --surface: #ffffff;
+  --ink: #111827;
+  --muted: #71798a;
+  --line: #dfe4ec;
+  --gold: #d4a94a;
+  --blue: #8ebcdb;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font-family: "DM Sans", sans-serif; background: var(--paper); color: var(--ink); }
+button, input { font: inherit; }
+button, a { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid #77a6d9; outline-offset: 3px; }
+
+.login-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(420px, 46%) 1fr; }
+.brand-panel { position: relative; min-height: 100vh; overflow: hidden; padding: 42px clamp(36px, 5vw, 76px); background: linear-gradient(145deg, #071128 0%, #0b1a3a 58%, #10294d 100%); color: #fff; isolation: isolate; }
+.brand-panel::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; right: -280px; bottom: -230px; border: 1px solid rgba(212,169,74,.18); border-radius: 50%; box-shadow: 0 0 0 70px rgba(255,255,255,.025), 0 0 0 140px rgba(255,255,255,.018); }
+.brand { display: inline-flex; align-items: center; height: 44px; font-size: 20px; font-weight: 800; letter-spacing: -.05em; }
+.brand span { color: var(--gold); }
+.brand-copy { position: absolute; left: clamp(36px, 5vw, 76px); bottom: 18%; max-width: 520px; }
+.eyebrow { margin: 0 0 16px; color: #9da7ba; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.brand-copy .eyebrow { color: var(--gold); }
+.brand-copy h1 { margin: 0; font-family: "Instrument Serif", serif; font-size: clamp(58px, 6vw, 82px); font-weight: 400; line-height: .92; letter-spacing: -.045em; }
+.brand-copy h1 em { color: var(--blue); font-weight: 400; }
+.brand-copy > p:last-child { max-width: 430px; margin: 24px 0 0; color: #bac4d4; font-size: 15px; line-height: 1.7; }
+.brand-footer { position: absolute; left: clamp(36px, 5vw, 76px); bottom: 38px; display: flex; align-items: center; gap: 9px; color: #9da7ba; font-size: 12px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #65b78a; box-shadow: 0 0 0 5px rgba(101,183,138,.10); }
+.brand-art { position: absolute; z-index: -1; right: 8%; top: 18%; width: 230px; height: 230px; opacity: .12; }
+.art-ring { position: absolute; inset: 0; border: 1px solid #fff; border-radius: 50%; }
+.ring-two { inset: 34px; }
+.art-mark { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-family: "Instrument Serif", serif; font-size: 58px; }
+
+.form-panel { position: relative; display: grid; place-items: center; padding: 88px 32px 52px; background: var(--surface); }
+.store-link { position: absolute; right: 38px; top: 32px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.store-link:hover { color: var(--ink); }
+.login-card { width: min(430px, 100%); }
+.login-heading { margin-bottom: 28px; }
+.login-heading .lock-mark { width: 42px; height: 42px; margin-bottom: 22px; border-radius: 12px; background: #edf2f8; color: var(--navy); display: grid; place-items: center; font-size: 13px; }
+.login-heading .eyebrow { margin-bottom: 7px; color: #969fae; }
+.login-heading h2 { margin: 0; font-family: "Instrument Serif", serif; font-size: 46px; font-weight: 400; letter-spacing: -.035em; }
+.login-heading > p:last-child { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.login-card label { display: grid; gap: 8px; margin-top: 16px; color: #535d70; font-size: 12px; font-weight: 800; }
+.input-wrap { height: 52px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; display: grid; grid-template-columns: 38px 1fr auto; align-items: center; transition: border-color .2s, box-shadow .2s, background .2s; }
+.input-wrap:focus-within { border-color: #93afd0; background: #fff; box-shadow: 0 0 0 4px rgba(147,175,208,.12); }
+.input-wrap > span { color: #9ba3b2; text-align: center; font-size: 12px; }
+.input-wrap input { min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); }
+.input-wrap input::placeholder { color: #abb2bf; }
+.password-toggle { height: 34px; margin-right: 8px; border-radius: 8px; padding: 0 9px; background: transparent; color: #7a8394; font-size: 11px; font-weight: 800; }
+.password-toggle:hover { background: #edf1f6; color: var(--ink); }
+.form-options { height: 58px; display: flex; align-items: center; justify-content: space-between; }
+.remember { display: flex !important; grid-template-columns: none; align-items: center; gap: 8px !important; margin: 0 !important; font-size: 12px !important; }
+.remember input { width: 16px; height: 16px; accent-color: var(--navy); }
+.forgot-button { background: none; color: #68768a; font-size: 12px; font-weight: 800; }
+.forgot-button:hover { color: var(--ink); text-decoration: underline; }
+.sign-in { width: 100%; height: 54px; border-radius: 12px; background: var(--navy); color: #fff; display: grid; grid-template-columns: 1fr 34px; align-items: center; padding: 0 10px 0 20px; font-weight: 800; box-shadow: 0 14px 28px rgba(8,20,47,.16); transition: transform .2s, background .2s; }
+.sign-in span:last-child { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,.10); display: grid; place-items: center; justify-self: end; }
+.sign-in:hover { transform: translateY(-1px); background: #10203f; }
+.login-message { min-height: 20px; margin: 12px 0 0; color: #a15c5c; font-size: 12px; text-align: center; }
+.support-text { position: absolute; bottom: 24px; margin: 0; color: #9aa2af; font-size: 11px; }
+.support-text a { color: #68758a; font-weight: 800; }
+
+@media (max-width: 900px) {
+  .login-shell { grid-template-columns: 38% 62%; }
+  .brand-panel { padding-inline: 28px; }
+  .brand-copy { left: 28px; right: 28px; }
+  .brand-copy h1 { font-size: 54px; }
+  .brand-footer { left: 28px; }
+}
+
+@media (max-width: 680px) {
+  .login-shell { display: block; }
+  .brand-panel { min-height: 220px; height: 220px; padding: 22px 22px; }
+  .brand-copy { left: 22px; right: 22px; bottom: 24px; }
+  .brand-copy .eyebrow, .brand-copy > p:last-child, .brand-footer, .brand-art { display: none; }
+  .brand-copy h1 { max-width: 280px; font-size: 38px; line-height: .96; }
+  .brand { height: 36px; font-size: 16px; }
+  .form-panel { min-height: calc(100vh - 220px); align-items: start; padding: 76px 22px 54px; }
+  .store-link { right: 22px; top: 22px; }
+  .login-heading h2 { font-size: 40px; }
+  .login-heading .lock-mark { display: none; }
+  .support-text { bottom: 18px; }
+}

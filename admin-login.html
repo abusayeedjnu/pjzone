@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08142f">
+  <title>Premium Zone | Admin Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin-login.css">
+</head>
+<body>
+  <main class="login-shell">
+    <section class="brand-panel" aria-label="Premium Zone administration">
+      <a class="brand" href="index.html">PREMIUM <span>ZONE</span></a>
+      <div class="brand-copy">
+        <p class="eyebrow">Store administration</p>
+        <h1>Manage your<br><em>Premium Zone.</em></h1>
+        <p>Products, orders and catalog updates—organized in one focused workspace.</p>
+      </div>
+      <div class="brand-footer">
+        <span class="status-dot"></span>
+        Secure admin workspace
+      </div>
+      <div class="brand-art" aria-hidden="true">
+        <span class="art-ring ring-one"></span>
+        <span class="art-ring ring-two"></span>
+        <span class="art-mark">PZ</span>
+      </div>
+    </section>
+
+    <section class="form-panel">
+      <a class="store-link" href="index.html">← Back to store</a>
+      <form class="login-card" id="loginForm">
+        <div class="login-heading">
+          <span class="lock-mark" aria-hidden="true">◆</span>
+          <p class="eyebrow">Welcome back</p>
+          <h2>Sign in to admin</h2>
+          <p>Enter your account details to continue.</p>
+        </div>
+
+        <label>
+          <span>Email address</span>
+          <div class="input-wrap">
+            <span aria-hidden="true">@</span>
+            <input type="email" name="email" autocomplete="email" placeholder="admin@premiumzone.com" required>
+          </div>
+        </label>
+
+        <label>
+          <span>Password</span>
+          <div class="input-wrap">
+            <span aria-hidden="true">••</span>
+            <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6">
+            <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+        </label>
+
+        <div class="form-options">
+          <label class="remember">
+            <input type="checkbox" name="remember">
+            <span>Remember me</span>
+          </label>
+          <button class="forgot-button" type="button" id="forgotPassword">Forgot password?</button>
+        </div>
+
+        <button class="sign-in" type="submit">
+          <span>Sign in</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+      <p class="support-text">Need help? <a href="mailto:hello@premiumzone.com">Contact support</a></p>
+    </section>
+  </main>
+  <script src="admin-login.js"></script>
+</body>
+</html>

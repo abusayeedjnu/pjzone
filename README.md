@@ -7,6 +7,7 @@ A responsive static storefront for clothing, jerseys and gadgets.
 - `index.html` - page structure and content
 - `styles.css` - complete responsive design
 - `script.js` - products, filtering, wishlist, cart and WhatsApp checkout
+- `admin-login.html`, `admin-login.css`, `admin-login.js` - redesigned admin sign-in screen
 - `admin.html`, `admin.css`, `admin.js` - local admin portal for product publishing and order tracking
 - `assets/premium-zone-banner.jpg` - the Premium Zone hero campaign artwork
 
@@ -26,7 +27,7 @@ Before accepting WhatsApp orders, set `STORE.whatsappNumber` in `script.js` to t
 
 ## Admin portal
 
-Open `/admin.html` locally or from the website footer.
+Open `/admin-login.html` locally or use the Admin portal link in the website footer.
 
 - Dashboard shows sales, order and product summaries
 - Add, edit, publish or remove products
