@@ -27,7 +27,7 @@ Before accepting WhatsApp orders, set `STORE.whatsappNumber` in `script.js` to t
 
 ## Admin portal
 
-Open `/admin-login.html` locally or use the Admin portal link in the website footer.
+Open `/admin-login.html` locally or use the Admin portal link in the website footer. `/admin` and `/admin.html` redirect to the login page.
 
 - Dashboard shows sales, order and product summaries
 - Add, edit, publish or remove products

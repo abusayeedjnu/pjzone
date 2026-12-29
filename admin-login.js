@@ -17,7 +17,7 @@ document.querySelector("#forgotPassword").addEventListener("click", () => {
   loginMessage.textContent = "Contact the store owner to reset your admin password.";
 });
 
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
   const formData = new FormData(form);
   if (!formData.get("email") || !formData.get("password")) {
@@ -25,8 +25,23 @@ form.addEventListener("submit", event => {
     return;
   }
 
-  // Demo-only session until Supabase Authentication is connected.
+  loginMessage.textContent = "Signing in…";
+  const {error} = await db.auth.signInWithPassword({
+    email: String(formData.get("email")).trim(),
+    password: String(formData.get("password"))
+  });
+  if (error) {
+    loginMessage.textContent = error.message;
+    return;
+  }
+
+  const {data: admin, error: roleError} = await db.rpc("is_admin");
+  if (roleError || !admin) {
+    await db.auth.signOut();
+    loginMessage.textContent = "This account does not have admin access.";
+    return;
+  }
+
   sessionStorage.setItem("pj-admin-demo", "active");
-  loginMessage.textContent = "";
-  window.location.href = "admin.html";
+  window.location.href = "admin-dashboard.html";
 });

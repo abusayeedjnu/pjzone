@@ -126,24 +126,19 @@ async function load() {
 
 async function start() {
   const {data: {session}} = await db.auth.getSession();
-  if (!session) return;
+  if (!session) {
+    window.location.replace("admin-login.html");
+    return;
+  }
   const {data: admin} = await db.rpc("is_admin");
   if (!admin) {
     await db.auth.signOut();
-    $("#loginError").textContent = "This account is not an admin.";
+    window.location.replace("admin-login.html");
     return;
   }
-  document.body.classList.remove("locked");
   await load();
 }
 
-$("#login").addEventListener("submit", async event => {
-  event.preventDefault();
-  const form = new FormData(event.currentTarget);
-  const {error} = await db.auth.signInWithPassword({email: form.get("email"), password: form.get("password")});
-  $("#loginError").textContent = error ? error.message : "";
-  if (!error) start();
-});
 $("#logout").addEventListener("click", async () => {
   await db.auth.signOut();
   location.reload();
