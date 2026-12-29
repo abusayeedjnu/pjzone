@@ -17,6 +17,10 @@ document.querySelector("#forgotPassword").addEventListener("click", () => {
   loginMessage.textContent = "Contact the store owner to reset your admin password.";
 });
 
+db.auth.getSession().then(({data: {session}}) => {
+  if (session) window.location.replace("admin-dashboard.html");
+});
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const formData = new FormData(form);
@@ -35,13 +39,5 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  const {data: admin, error: roleError} = await db.rpc("is_admin");
-  if (roleError || !admin) {
-    await db.auth.signOut();
-    loginMessage.textContent = "This account does not have admin access.";
-    return;
-  }
-
-  sessionStorage.setItem("pj-admin-demo", "active");
-  window.location.href = "admin-dashboard.html";
+  window.location.replace("admin-dashboard.html");
 });

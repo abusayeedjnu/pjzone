@@ -130,18 +130,12 @@ async function start() {
     window.location.replace("admin-login.html");
     return;
   }
-  const {data: admin} = await db.rpc("is_admin");
-  if (!admin) {
-    await db.auth.signOut();
-    window.location.replace("admin-login.html");
-    return;
-  }
   await load();
 }
 
 $("#logout").addEventListener("click", async () => {
   await db.auth.signOut();
-  location.reload();
+  window.location.replace("admin-login.html");
 });
 
 $("#productTable").addEventListener("click", async event => {
